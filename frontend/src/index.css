@@ -1,0 +1,6 @@
+@import "tailwindcss";
+
+/* 고령 입주민을 위해 기본 글자를 크게 (본문 18px 이상, docs/screens.md 공통 원칙) */
+html {
+  font-size: 18px;
+}
