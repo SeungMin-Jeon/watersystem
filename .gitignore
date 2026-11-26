@@ -1,0 +1,14 @@
+# macOS
+.DS_Store
+
+# 환경 변수 파일 (비밀번호 등). 예시 파일(.env.example)만 올린다.
+.env
+.env.*
+!.env.example
+
+# 편집기
+.idea/
+.vscode/
+
+# 로그
+*.log
