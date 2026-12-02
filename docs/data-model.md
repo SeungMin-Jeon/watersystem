@@ -57,8 +57,8 @@ erDiagram
 | unit_id | 입주민만 값이 있음. **세대당 입주민 계정 1개(유일)** |
 | display_name | 경비원·관리자 식별용(선택). 입주민은 비워 둠 |
 | enabled | 사용 여부 |
-| must_change_password | 다음 로그인 때 비밀번호 변경 강제 (협의 후 사용) |
-| failed_login_count, locked_until | 로그인 실패 잠금 (정책은 협의) |
+| must_change_password | 켜져 있으면 비밀번호를 바꾸기 전까지 다른 기능을 쓸 수 없다 (D-021). 언제 켤지(첫 발급, 재설정)는 협의 |
+| failed_login_count, locked_until | 로그인 실패 잠금. 연속 10회 실패 시 5분 (D-020, 데모용 잠정) |
 | last_login_at, created_at | |
 
 ### reading_period (검침 회차) — 월 1행
