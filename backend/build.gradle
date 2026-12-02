@@ -43,3 +43,9 @@ dependencies {
 tasks.named('test') {
 	useJUnitPlatform()
 }
+
+// 개발 PC 에서 ./gradlew bootRun 으로 띄울 때는 dev 프로필을 켠다 (가짜 계정 생성 등).
+// 운영은 bootRun 이 아니라 빌드한 jar(Docker)로 실행하므로 이 설정과 무관하다.
+tasks.named('bootRun') {
+	systemProperty 'spring.profiles.active', System.getenv('SPRING_PROFILES_ACTIVE') ?: 'dev'
+}

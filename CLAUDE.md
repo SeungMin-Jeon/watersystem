@@ -5,7 +5,7 @@
 최종 목표는 관리사무소를 설득해 **실제로 운영하는 것**이다. 설득을 위해 데모를 먼저 만들되, 데모와 운영은 같은 스택·같은 코드베이스로 간다.
 
 ## 현재 단계
-기획 → 구현 → 테스트 → 데모 배포 중 **[구현]** (2026-11-26 시작). 진행: DB 마이그레이션 V1~V7 완료(전체 테이블). 다음은 로그인(Spring Security + 세션, D-018). 기능은 한 기능에 한 대화로 진행한다.
+기획 → 구현 → 테스트 → 데모 배포 중 **[구현]** (2026-11-26 시작). 진행: DB 마이그레이션 V1~V8 완료, 로그인 API(로그인·로그아웃·내 정보·비밀번호 변경, D-018·D-020·D-021)와 개발용 가짜 계정 완료. 다음은 디자인 원칙 논의(별도 대화, screens.md 미정 목록 참고), 그다음 React 로그인 화면. 관리자 비밀번호 재설정·잠금 해제는 계정 관리(A7) 기능에서 한다. 기능은 한 기능에 한 대화로 진행한다.
 (단계가 바뀌면 이 줄을 갱신할 것)
 
 ## 핵심 사실 (바뀌지 않는 값)
@@ -26,7 +26,7 @@
 
 ## 개발 명령
 - 프론트: `cd frontend && npm run dev` (http://localhost:5173, `/api`는 8080 백엔드로 프록시), `npm run build`, `npm run lint`
-- 백엔드: `cd backend && ./gradlew bootRun` (8080, DB 필요), `./gradlew test`, `./gradlew build`. Gradle은 설치 없이 `gradlew`로 실행한다. (Spring Boot 4.2.0, Java 25, 패키지 `com.ukil.watersystem`)
+- 백엔드: `cd backend && ./gradlew bootRun` (8080, DB 필요. `dev` 프로필로 떠서 가짜 계정 ga501·na201·da301(비밀번호 변경 필요)·guard1·admin1을 만든다. 비밀번호는 `application-dev.properties`), `./gradlew test`, `./gradlew build`. Gradle은 설치 없이 `gradlew`로 실행한다. (Spring Boot 4.2.0, Java 25, 패키지 `com.ukil.watersystem`)
 - DB: 루트에서 `docker compose up -d` (PostgreSQL 17, 127.0.0.1:5432), 중지는 `docker compose down`, 데이터까지 지우려면 `-v`. 접속 정보는 환경 변수 `DB_URL`/`DB_USER`/`DB_PASSWORD`로 바꿀 수 있고 기본값은 개발용이다. 테이블은 `backend/src/main/resources/db/migration/`의 Flyway SQL로만 만든다.
 - Docker 명령을 쓰려면 Docker Desktop 앱을 먼저 실행해 둔다.
 - 관찰된 문제(2026-11-26): 이미지를 내려받을 때 `docker-credential-desktop get`이 멈춰 pull이 끝나지 않았다. 원인은 확인하지 못했다(Docker Desktop의 로그인·약관 창 등 사용자 확인 대기 가능성). 공개 이미지는 `{}`만 든 빈 설정 폴더를 `DOCKER_CONFIG`로 지정해 받았다. 이 환경에서 Testcontainers 테스트는 같은 `DOCKER_CONFIG`와 `DOCKER_HOST=unix:///Users/yul/.docker/run/docker.sock`, `TESTCONTAINERS_RYUK_DISABLED=true`로 통과했다.
