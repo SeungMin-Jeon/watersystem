@@ -1,5 +1,6 @@
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
+import { BrowserRouter } from 'react-router'
 import './index.css'
 import App from './App.tsx'
 import { texts } from './texts'
@@ -9,6 +10,9 @@ document.title = texts.appTitle()
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
-    <App />
+    {/* 페이지마다 주소를 둔다 (/login, /password …). 브라우저의 주소와 뒤로 가기를 그대로 쓴다 */}
+    <BrowserRouter>
+      <App />
+    </BrowserRouter>
   </StrictMode>,
 )

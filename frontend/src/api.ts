@@ -18,6 +18,8 @@ export type Me = {
 export type ApartmentInfo = {
   apartmentName: string
   buildings: { name: string; loginIdPrefix: string }[]
+  /** 비밀번호 최소 길이 (D-021). 비밀번호 변경 화면이 칸 아래에 미리 보여 준다 */
+  passwordMinLength: number
 }
 
 /** 로그인 실패 이유. NETWORK 는 서버에 닿지 못했거나 서버가 예상하지 못한 답을 준 경우 */
@@ -60,6 +62,51 @@ export async function login(loginId: string, password: string): Promise<LoginRes
     if (body?.code === 'LOCKED') return { ok: false, failure: { code: 'LOCKED', lockMinutes: body.lockMinutes } }
   }
   return { ok: false, failure: { code: 'NETWORK' } }
+}
+
+/**
+ * 비밀번호 변경 실패 이유 (D-021). 서버의 PasswordChangeService.ErrorCode 와 같다.
+ * SESSION_EXPIRED 는 로그인 시간이 지난 경우, NETWORK 는 서버에 닿지 못한 경우다.
+ */
+export type PasswordChangeFailure =
+  | { code: 'CURRENT_PASSWORD_MISMATCH' }
+  | { code: 'SAME_AS_CURRENT' }
+  | { code: 'TOO_SHORT'; minLength: number }
+  | { code: 'TOO_LONG' }
+  | { code: 'REPEATED_CHARACTERS' }
+  | { code: 'SEQUENTIAL_CHARACTERS' }
+  | { code: 'CONTAINS_ACCOUNT_INFO' }
+  | { code: 'SESSION_EXPIRED' }
+  | { code: 'NETWORK' }
+
+const PASSWORD_CHANGE_CODES = new Set([
+  'CURRENT_PASSWORD_MISMATCH',
+  'SAME_AS_CURRENT',
+  'TOO_SHORT',
+  'TOO_LONG',
+  'REPEATED_CHARACTERS',
+  'SEQUENTIAL_CHARACTERS',
+  'CONTAINS_ACCOUNT_INFO',
+])
+
+/** 성공하면 null, 실패하면 이유 */
+export async function changePassword(
+  currentPassword: string,
+  newPassword: string,
+): Promise<PasswordChangeFailure | null> {
+  let res: Response
+  try {
+    res = await post('/api/auth/password', { currentPassword, newPassword })
+  } catch {
+    return { code: 'NETWORK' }
+  }
+  if (res.ok) return null
+  if (res.status === 401) return { code: 'SESSION_EXPIRED' }
+  if (res.status === 400) {
+    const body = await res.json().catch(() => null)
+    if (PASSWORD_CHANGE_CODES.has(body?.code)) return body as PasswordChangeFailure
+  }
+  return { code: 'NETWORK' }
 }
 
 export async function logout(): Promise<void> {

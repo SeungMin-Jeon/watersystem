@@ -6,6 +6,7 @@ import { PrimaryButton } from '../components/PrimaryButton'
 import { Screen } from '../components/Screen'
 import { TextField } from '../components/TextField'
 import { texts } from '../texts'
+import { useFlash } from '../useFlash'
 
 const t = texts.login
 
@@ -23,6 +24,7 @@ type FieldErrors = { building?: string; unit?: string; loginId?: string; passwor
  * - "로그인 유지" 체크칸은 없다. 항상 설정된 기간 동안 유지된다.
  */
 export function LoginScreen({ apartment, onLoggedIn }: Props) {
+  const flash = useFlash()
   const [mode, setMode] = useState<'resident' | 'staff'>('resident')
   const [building, setBuilding] = useState<string>()
   const [unitNo, setUnitNo] = useState('')
@@ -99,6 +101,11 @@ export function LoginScreen({ apartment, onLoggedIn }: Props) {
       title={mode === 'resident' ? t.titleResident : t.titleStaff}
       onSubmit={handleSubmit}
     >
+      {flash === 'sessionExpired' && (
+        <div className="mt-6">
+          <Notice tone="info">{texts.sessionExpired}</Notice>
+        </div>
+      )}
       <div className="mt-10 flex flex-col gap-8">
         {mode === 'resident' ? (
           <>

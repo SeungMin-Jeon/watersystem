@@ -46,12 +46,42 @@ export const texts = {
     },
   },
 
-  /** R7 비밀번호 변경 화면이 생기기 전까지의 자리 */
-  passwordChangePending: {
-    title: '새 비밀번호를 만들어 주세요',
+  /** P2 비밀번호 변경 (D-021, D-027). 꼭 바꿔야 할 때와 스스로 바꿀 때 함께 쓴다 */
+  passwordChange: {
+    titleRequired: '새 비밀번호를 만들어 주세요',
+    titleVoluntary: '비밀번호를 바꿔요',
     // 왜 바꿔야 하는지 (철학 ④)
-    body: '처음 받은 비밀번호는 관리사무소도 알고 있어요. 나만 아는 비밀번호로 바꾸면 검침값을 적을 수 있어요.',
-    notReady: '비밀번호를 바꾸는 화면은 아직 만들고 있어요.',
+    bodyRequired: '처음 받은 비밀번호는 관리사무소도 알고 있어요. 나만 아는 비밀번호로 바꾸면 계속 쓸 수 있어요.',
+    currentLabel: '지금 비밀번호',
+    currentHintRequired: '관리사무소에서 받은 비밀번호예요.',
+    newLabel: '새 비밀번호',
+    // 규칙을 틀린 뒤에 알려 주지 않고 적기 전에 미리 보여 준다
+    newHint: (minLength: number) =>
+      `${minLength}자 이상으로 만들어 주세요. 111111, 123456처럼 쉬운 것이나 아이디·호수가 들어간 것은 쓸 수 없어요.`,
+    confirmLabel: '새 비밀번호 한 번 더',
+    show: '보기',
+    hide: '숨기기',
+    submit: '비밀번호 바꾸기',
+    submitBusy: '바꾸고 있어요…',
+    cancel: '바꾸지 않고 돌아가기',
+    // 꼭 바꿔야 하는 화면에서 나갈 길. 지금 바꿀 수 없는 사정이 있을 수 있다
+    logoutInstead: '지금은 바꾸지 않고 로그아웃할게요',
+    done: '비밀번호를 바꿨어요. 다음에 들어올 때는 새 비밀번호를 적어 주세요.',
+    errors: {
+      currentRequired: '지금 비밀번호를 적어 주세요.',
+      newRequired: '새 비밀번호를 적어 주세요.',
+      confirmRequired: '새 비밀번호를 한 번 더 적어 주세요.',
+      confirmMismatch: '위에 적은 새 비밀번호와 달라요. 한 번 더 적어 주세요.',
+      currentMismatch: '지금 비밀번호가 맞지 않아요. 한 번 더 확인해 주세요.',
+      sameAsCurrent: '지금 비밀번호와 같아요. 다른 비밀번호로 만들어 주세요.',
+      tooShort: (minLength: number) => `너무 짧아요. ${minLength}자 이상으로 만들어 주세요.`,
+      tooLong: '너무 길어요. 조금 짧게 만들어 주세요.',
+      // 거절만 하지 않고 왜 안 되는지 말해 준다 (철학 ④)
+      repeated: '같은 글자만 되풀이하면 다른 사람이 쉽게 맞힐 수 있어요. 다른 글자를 섞어 주세요.',
+      sequential: '123456처럼 차례대로 이어지면 다른 사람이 쉽게 맞힐 수 있어요. 순서를 섞어 주세요.',
+      containsAccountInfo: '아이디나 호수가 들어 있으면 다른 사람이 쉽게 맞힐 수 있어요. 빼고 만들어 주세요.',
+      network: '서버와 연결되지 않았어요. 인터넷이 되는지 확인하고 다시 눌러 주세요.',
+    },
   },
 
   /** 로그인 다음 화면(R2·G2·A2)이 생기기 전까지의 자리 */
@@ -60,7 +90,11 @@ export const texts = {
     titleGuard: '경비원으로 들어왔어요',
     titleAdmin: '관리자로 들어왔어요',
     notReady: '다음 화면은 아직 만들고 있어요.',
+    changePassword: '비밀번호 바꾸기',
   },
+
+  /** 로그인 시간이 지나 로그인 화면으로 돌아왔을 때 */
+  sessionExpired: '로그인한 지 오래되어 다시 들어와야 해요. 처음부터 다시 해 주세요.',
 
   logout: '로그아웃',
   logoutBusy: '로그아웃하고 있어요…',
