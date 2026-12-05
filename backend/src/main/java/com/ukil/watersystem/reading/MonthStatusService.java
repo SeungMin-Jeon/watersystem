@@ -57,6 +57,14 @@ public class MonthStatusService {
 		return YearMonth.now(clock.withZone(TimeConfig.ZONE)).atDay(1);
 	}
 
+	/** 회차가 있는 달, 오래된 것부터 (2025-12, 2026-01, …) */
+	@Transactional(readOnly = true)
+	public List<String> months() {
+		return jdbc.sql("SELECT year_month FROM reading_period ORDER BY year_month")
+			.query((rs, i) -> YearMonth.from(rs.getObject(1, LocalDate.class)).toString())
+			.list();
+	}
+
 	/** 회차가 없으면 비어 있다 */
 	@Transactional(readOnly = true)
 	public Optional<MonthStatus> status(LocalDate yearMonth) {

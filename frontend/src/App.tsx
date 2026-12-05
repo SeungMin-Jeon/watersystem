@@ -4,12 +4,12 @@ import { fetchApartment, fetchMe, type ApartmentInfo, type Me } from './api'
 import { Notice } from './components/Notice'
 import { PrimaryButton } from './components/PrimaryButton'
 import { Screen } from './components/Screen'
+import { AdminScreen } from './screens/AdminScreen'
 import { GuardScreen } from './screens/GuardScreen'
 import { HistoryScreen } from './screens/HistoryScreen'
 import { LoginScreen } from './screens/LoginScreen'
 import { PasswordChangeScreen } from './screens/PasswordChangeScreen'
 import { ReadingScreen } from './screens/ReadingScreen'
-import { SignedInPending } from './screens/PendingScreens'
 import { texts } from './texts'
 import type { Flash, FlashState } from './useFlash'
 
@@ -28,7 +28,7 @@ type State =
  * 들어갈 수 없는 주소로 오면 갈 곳으로 돌려보낸다.
  * - 로그인 안 됨 → /login
  * - 비밀번호를 꼭 바꿔야 함 → /password (바꾸기 전에는 다른 페이지로 갈 수 없다, D-021)
- * - 로그인 됨 → / (역할별 첫 페이지: 입주민 P3 검침값 입력, 경비원 P5 세대 현황, 관리자는 아직 자리만)
+ * - 로그인 됨 → / (역할별 첫 페이지: 입주민 P3 검침값 입력, 경비원 P5 세대 현황, 관리자 P6 검침 현황)
  */
 function App() {
   const [state, setState] = useState<State>({ status: 'loading' })
@@ -160,19 +160,17 @@ function App() {
               onSessionExpired={sessionExpired}
             />
           ) : me.role === 'GUARD' ? (
+            // key 를 두지 않는다: 동·나누기를 바꿀 때마다 주소가 바뀌는데, 그때마다 새로 그리면 목록을 다시 받아 온다
             <GuardScreen
-              key={location.key}
               onChangePassword={() => navigate('/password')}
               onLoggedOut={loggedOut}
               onSessionExpired={sessionExpired}
             />
           ) : (
-            <SignedInPending
-              key={location.key}
-              eyebrow={eyebrow}
-              me={me}
+            <AdminScreen
               onChangePassword={() => navigate('/password')}
               onLoggedOut={loggedOut}
+              onSessionExpired={sessionExpired}
             />
           )
         }

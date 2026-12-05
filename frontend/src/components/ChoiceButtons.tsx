@@ -16,6 +16,8 @@ type Props = {
   columns?: 2 | 3
   /** 이름표를 화면에는 숨기고 화면 읽기 프로그램에만 읽힌다 (제목이 이미 무엇을 고르는지 말할 때) */
   hideLegend?: boolean
+  /** 넓은 화면(PC)에서는 모두 한 줄에 늘어놓는다. 버튼이 많아도(동 7개) 한눈에 보인다 */
+  oneRowWhenWide?: boolean
 }
 
 /**
@@ -26,14 +28,20 @@ type Props = {
  * - 고른 것은 깊은 물로 채운다. "물이 찼다 = 골랐다" (원칙 3). 색만이 아니라 채움과 비움의 차이라 색을 구분하기 어려워도 보인다.
  * - 속은 진짜 라디오 버튼이다. 화면 읽기 프로그램이 "동, 3개 중 1번째, 선택됨"처럼 읽고, 키보드 화살표로도 고를 수 있다.
  */
-export function ChoiceButtons({ legend, options, value, onChange, error, firstRef, columns = 3, hideLegend }: Props) {
+export function ChoiceButtons({ legend, options, value, onChange, error, firstRef, columns = 3, hideLegend, oneRowWhenWide }: Props) {
   const name = useId()
   const errorId = `${name}-error`
 
   return (
     <fieldset className="flex flex-col gap-2" aria-describedby={error ? errorId : undefined}>
       <legend className={hideLegend ? 'sr-only' : 'mb-2 font-semibold text-ink'}>{legend}</legend>
-      <div className={columns === 2 ? 'grid grid-cols-2 gap-2' : 'grid grid-cols-3 gap-2'}>
+      <div
+        className={[
+          'grid gap-2',
+          columns === 2 ? 'grid-cols-2' : 'grid-cols-3',
+          oneRowWhenWide ? 'md:flex md:*:flex-1' : '',
+        ].join(' ')}
+      >
         {options.map((option, index) => (
           <label
             key={option.value}

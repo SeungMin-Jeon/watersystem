@@ -206,6 +206,47 @@ export async function fetchGuardStatus(): Promise<GuardStatus> {
   return getJson('/api/guard/status')
 }
 
+/** 확인 필요 이유 (D-012): 작아짐 / 갑자기 많이 늘어남 / 계량기가 한 바퀴 돎 */
+export type ReviewReason = 'DECREASED' | 'LARGE_JUMP' | 'ROLLOVER'
+
+/** GET /api/admin/status: 한 회차의 전 세대 (P6). 관리자만 본다 */
+export type AdminStatus = {
+  yearMonth: string
+  /** 회차가 있는 달, 오래된 것부터 */
+  months: string[]
+  /** 비어 있으면 그달 회차가 없다 */
+  phase: Phase | null
+  opensAt: string | null
+  deadlineAt: string | null
+  /** 안 낸 집에 자동으로 적히는 날 (2026-12-13). 부과를 쓰지 않으면 비어 있다 */
+  penaltyDate: string | null
+  penaltyAmount: number | null
+  /** 자동 부과를 마친 시각 */
+  penaltyAppliedAt: string | null
+  loadedAt: string
+  unitLabel: string | null
+  meterDigits: number
+  units: {
+    unitId: number
+    building: string
+    unitNo: string
+    /** 비어 있으면 아직 안 낸 집 */
+    value: number | null
+    previousValue: number | null
+    /** 이번 값 − 지난 값. 지난 값이 없거나 작아졌으면 비어 있다 */
+    usage: number | null
+    writtenBy: WrittenBy | null
+    submittedAt: string | null
+    updatedAt: string | null
+    needsReview: boolean
+    reviewReason: ReviewReason | null
+  }[]
+}
+
+export async function fetchAdminStatus(month?: string): Promise<AdminStatus> {
+  return getJson(month ? `/api/admin/status?month=${encodeURIComponent(month)}` : '/api/admin/status')
+}
+
 /** 이번 달 값을 내지 못한 이유. 서버의 ResidentReadingService.ErrorCode 와 같다 */
 export type SubmitFailure =
   | { code: 'INVALID_VALUE' }
