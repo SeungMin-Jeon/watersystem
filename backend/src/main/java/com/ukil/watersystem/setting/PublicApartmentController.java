@@ -1,5 +1,6 @@
 package com.ukil.watersystem.setting;
 
+import com.ukil.watersystem.auth.LoginProperties;
 import java.util.Comparator;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -10,27 +11,31 @@ import org.springframework.web.bind.annotation.RestController;
 
 /**
  * 로그인 전에 쓰는 공개 API (D-025). 로그인하지 않아도 부를 수 있다 (SecurityConfig 에서 허용).
- * - GET /api/public/apartment : 아파트 이름과 동 목록
+ * - GET /api/public/apartment : 아파트 이름, 동 목록, 비밀번호 최소 길이
  *
  * 로그인 화면은 이 값으로 "가동 / 나동 …" 버튼을 그리고, 입주민이 고른 동과 적은 호수로 아이디를 만든다(ga + 501).
- * 개인정보는 담지 않는다. 아파트 이름, 동 이름, 아이디 앞부분만 준다.
+ * 비밀번호 변경 화면은 최소 길이를 칸 아래에 미리 보여 준다 ("6자 이상").
+ * 개인정보는 담지 않는다. 아파트 이름, 동 이름, 아이디 앞부분, 비밀번호 규칙만 준다.
  */
 @RestController
 class PublicApartmentController {
 
 	private final ApartmentSettingRepository apartmentSettingRepository;
 	private final JdbcClient jdbc;
+	private final LoginProperties loginProperties;
 
-	PublicApartmentController(ApartmentSettingRepository apartmentSettingRepository, JdbcClient jdbc) {
+	PublicApartmentController(ApartmentSettingRepository apartmentSettingRepository, JdbcClient jdbc,
+			LoginProperties loginProperties) {
 		this.apartmentSettingRepository = apartmentSettingRepository;
 		this.jdbc = jdbc;
+		this.loginProperties = loginProperties;
 	}
 
 	/** loginIdPrefix: 이 동 입주민 아이디의 앞부분. 화면은 여기에 호수를 붙여 아이디를 만든다. */
 	record Building(String name, String loginIdPrefix) {
 	}
 
-	record ApartmentInfo(String apartmentName, List<Building> buildings) {
+	record ApartmentInfo(String apartmentName, List<Building> buildings, int passwordMinLength) {
 	}
 
 	@GetMapping("/api/public/apartment")
@@ -38,7 +43,7 @@ class PublicApartmentController {
 		String apartmentName = apartmentSettingRepository.findSetting()
 			.map(ApartmentSetting::getApartmentName)
 			.orElseThrow();
-		return new ApartmentInfo(apartmentName, buildings());
+		return new ApartmentInfo(apartmentName, buildings(), loginProperties.passwordMinLength());
 	}
 
 	/**

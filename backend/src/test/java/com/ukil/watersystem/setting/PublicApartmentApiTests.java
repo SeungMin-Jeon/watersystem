@@ -52,7 +52,9 @@ class PublicApartmentApiTests {
 			.andExpect(jsonPath("$.buildings[0].name").value("가"))
 			.andExpect(jsonPath("$.buildings[0].loginIdPrefix").value("ga"))
 			.andExpect(jsonPath("$.buildings[1].name").value("나"))
-			.andExpect(jsonPath("$.buildings[1].loginIdPrefix").value("na"));
+			.andExpect(jsonPath("$.buildings[1].loginIdPrefix").value("na"))
+			// 비밀번호 변경 화면이 "6자 이상"을 미리 보여 줄 수 있게 설정 값을 그대로 준다
+			.andExpect(jsonPath("$.passwordMinLength").value(6));
 	}
 
 	@Test
