@@ -17,7 +17,7 @@ public enum WrittenBy {
 	BASELINE;
 
 	/** @param editedByAdmin 마지막으로 고친 계정이 관리자이고, 처음 적은 계정과 다른지 (관리자가 남의 값을 고침) */
-	static WrittenBy of(String source, boolean editedByAdmin) {
+	public static WrittenBy of(String source, boolean editedByAdmin) {
 		return switch (source) {
 			case "RESIDENT" -> editedByAdmin ? OFFICE_EDITED : RESIDENT;
 			case "ADMIN_PROXY" -> OFFICE_PROXY;

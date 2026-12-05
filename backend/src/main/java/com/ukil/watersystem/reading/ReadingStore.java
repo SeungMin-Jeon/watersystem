@@ -130,10 +130,19 @@ public class ReadingStore {
 			.update();
 	}
 
+	/** "확인 필요"를 확인 완료로 바꾼다. 사유(작아짐 등)는 남겨 둔다 */
+	public void resolveReview(long readingId, long accountId) {
+		jdbc.sql("""
+				UPDATE meter_reading
+				   SET review_status = 'RESOLVED', reviewed_by = :accountId, reviewed_at = now()
+				 WHERE id = :id AND review_status = 'NEEDS_REVIEW'
+				""").param("id", readingId).param("accountId", accountId).update();
+	}
+
 	/** 확인 필요 여부 (D-012). status 는 NONE / NEEDS_REVIEW, reason 은 NONE 이면 비어 있다 */
 	public record Review(String status, String reason) {
 
-		static final Review NONE = new Review("NONE", null);
+		public static final Review NONE = new Review("NONE", null);
 
 		/** 직전 값보다 작으면 막지 않고 "확인 필요(작아짐)"로 표시한다. 비교할 값이 없으면 넘어간다 (D-013) */
 		public static Review compare(BigDecimal value, Optional<Previous> previous) {

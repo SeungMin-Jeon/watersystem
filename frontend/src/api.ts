@@ -247,6 +247,93 @@ export async function fetchAdminStatus(month?: string): Promise<AdminStatus> {
   return getJson(month ? `/api/admin/status?month=${encodeURIComponent(month)}` : '/api/admin/status')
 }
 
+/** GET /api/admin/units/{unitId}: 한 집의 달마다 기록과 변경 이력 (P7). 관리자만 본다 */
+export type UnitDetail = {
+  unitId: number
+  building: string
+  unitNo: string
+  residentLoginId: string | null
+  unitLabel: string
+  meterDigits: number
+  /** 최근 달부터 */
+  months: {
+    yearMonth: string
+    phase: Phase
+    /** 비어 있으면 그달 기록이 없다 */
+    value: number | null
+    usage: number | null
+    writtenBy: WrittenBy | null
+    submittedAt: string | null
+    updatedAt: string | null
+    reviewStatus: 'NONE' | 'NEEDS_REVIEW' | 'RESOLVED' | null
+    reviewReason: ReviewReason | null
+  }[]
+  /** 최근 것부터 50줄 */
+  history: {
+    at: string
+    action: HistoryAction
+    actorRole: 'RESIDENT' | 'GUARD' | 'ADMIN' | 'SYSTEM'
+    actorLoginId: string | null
+    yearMonth: string | null
+    beforeValue: number | null
+    afterValue: number | null
+    reason: string | null
+  }[]
+}
+
+export type HistoryAction =
+  | 'READING_CREATE'
+  | 'READING_UPDATE'
+  | 'PROXY_ENTRY'
+  | 'READING_REVIEW'
+  | 'PASSWORD_RESET'
+  | 'ACCOUNT_UNLOCK'
+
+/** 세대 상세에서 값을 적거나 확인하지 못한 이유 */
+export type UnitWriteFailure = 'INVALID_VALUE' | 'REASON_REQUIRED' | 'NOTHING_TO_REVIEW' | 'NETWORK' | 'SESSION_EXPIRED'
+
+export async function fetchUnitDetail(unitId: string): Promise<UnitDetail> {
+  return getJson(`/api/admin/units/${encodeURIComponent(unitId)}`)
+}
+
+/** 대신 적기(그달 기록 없음) 또는 고치기(기록 있음, 사유 필수) */
+export async function writeUnitReading(
+  unitId: number,
+  yearMonth: string,
+  value: number,
+  reason: string,
+): Promise<{ ok: true; detail: UnitDetail } | { ok: false; failure: UnitWriteFailure }> {
+  return unitAction('PUT', `/api/admin/units/${unitId}/readings/${yearMonth}`, { value, reason })
+}
+
+/** "확인 필요"를 확인 완료로 */
+export async function resolveUnitReview(
+  unitId: number,
+  yearMonth: string,
+): Promise<{ ok: true; detail: UnitDetail } | { ok: false; failure: UnitWriteFailure }> {
+  return unitAction('POST', `/api/admin/units/${unitId}/readings/${yearMonth}/review`)
+}
+
+async function unitAction(
+  method: 'POST' | 'PUT',
+  path: string,
+  body?: unknown,
+): Promise<{ ok: true; detail: UnitDetail } | { ok: false; failure: UnitWriteFailure }> {
+  let res: Response
+  try {
+    res = await send(method, path, body)
+  } catch {
+    return { ok: false, failure: 'NETWORK' }
+  }
+  if (res.ok) return { ok: true, detail: await res.json() }
+  if (res.status === 401) return { ok: false, failure: 'SESSION_EXPIRED' }
+  const code = (await res.json().catch(() => null))?.code
+  if (code === 'INVALID_VALUE' || code === 'REASON_REQUIRED' || code === 'NOTHING_TO_REVIEW') {
+    return { ok: false, failure: code }
+  }
+  return { ok: false, failure: 'NETWORK' }
+}
+
 /** 이번 달 값을 내지 못한 이유. 서버의 ResidentReadingService.ErrorCode 와 같다 */
 export type SubmitFailure =
   | { code: 'INVALID_VALUE' }

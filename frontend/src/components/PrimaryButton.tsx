@@ -5,6 +5,8 @@ type Props = Omit<ComponentProps<'button'>, 'className' | 'children' | 'disabled
   /** 서버에 보내는 중이면 true. 버튼 글자가 busyLabel 로 바뀌고, 다시 눌러도 두 번 보내지 않는다 */
   busy?: boolean
   busyLabel?: string
+  /** 화면 아래에 붙이지 않고 그 자리에 둔다. 목록 가운데에 펼쳐지는 작은 입력(세대 상세의 고치기)에 쓴다 */
+  inline?: boolean
 }
 
 /**
@@ -16,16 +18,28 @@ type Props = Omit<ComponentProps<'button'>, 'className' | 'children' | 'disabled
  * - 회색으로 꺼 두지(disabled) 않는다. 꺼진 버튼은 왜 안 눌리는지 알려 주지 않는다. 대신 누르면 무엇이 빠졌는지 칸 아래에 알려 준다.
  * - 아래 고정 영역의 바닥 여백은 아이폰 홈 막대 높이(safe-area)를 피한다.
  */
-export function PrimaryButton({ label, busy = false, busyLabel, type = 'submit', onClick, ...buttonProps }: Props) {
+export function PrimaryButton({
+  label,
+  busy = false,
+  busyLabel,
+  inline = false,
+  type = 'submit',
+  onClick,
+  ...buttonProps
+}: Props) {
   return (
     <div
-      className={[
+      className={
+        inline
+          ? ''
+          : [
         'sticky bottom-0 -mx-6 mt-auto px-6 pt-6',
         'pb-[max(1.5rem,env(safe-area-inset-bottom))]',
         // 내용이 버튼 아래로 지나갈 때 글자가 버튼과 겹쳐 보이지 않도록 바탕색으로 서서히 덮는다
         'bg-linear-to-t from-water-clear from-70% to-water-clear/0',
         'md:static md:mx-0 md:mt-10 md:bg-none md:p-0',
-      ].join(' ')}
+            ].join(' ')
+      }
     >
       <button
         type={type}

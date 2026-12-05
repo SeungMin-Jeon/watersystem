@@ -10,6 +10,7 @@ import { HistoryScreen } from './screens/HistoryScreen'
 import { LoginScreen } from './screens/LoginScreen'
 import { PasswordChangeScreen } from './screens/PasswordChangeScreen'
 import { ReadingScreen } from './screens/ReadingScreen'
+import { UnitDetailScreen } from './screens/UnitDetailScreen'
 import { texts } from './texts'
 import type { Flash, FlashState } from './useFlash'
 
@@ -141,6 +142,25 @@ function App() {
             <Navigate to="/" replace />
           ) : (
             <HistoryScreen onBack={() => navigate('/')} onSessionExpired={sessionExpired} />
+          )
+        }
+      />
+      <Route
+        path="/units/:unitId"
+        element={
+          !me ? (
+            <Navigate to="/login" replace />
+          ) : me.mustChangePassword ? (
+            <Navigate to="/password" replace />
+          ) : me.role !== 'ADMIN' ? (
+            <Navigate to="/" replace />
+          ) : (
+            <UnitDetailScreen
+              key={location.pathname}
+              // 검침 현황에서 왔으면 뒤로 가서 고른 거르기를 그대로 되살린다. 주소로 바로 왔으면 검침 현황으로
+              onBack={() => (location.key === 'default' ? navigate('/') : navigate(-1))}
+              onSessionExpired={sessionExpired}
+            />
           )
         }
       />

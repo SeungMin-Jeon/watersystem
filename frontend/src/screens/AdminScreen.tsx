@@ -1,5 +1,5 @@
 import { useEffect, useEffectEvent, useRef, useState } from 'react'
-import { useSearchParams } from 'react-router'
+import { Link, useSearchParams } from 'react-router'
 import { fetchAdminStatus, SessionExpiredError, type AdminStatus } from '../api'
 import { ChoiceButtons } from '../components/ChoiceButtons'
 import { Notice } from '../components/Notice'
@@ -331,9 +331,15 @@ function UnitTable({ units, status }: { units: Unit[]; status: AdminStatus }) {
         </thead>
         <tbody>
           {units.map((u) => (
-            <tr key={u.unitId} className="border-b border-water-mist last:border-b-0">
+            // 줄 어디를 눌러도 세대 상세(P7)로 간다. 진짜 링크는 동·호수 글자 하나라 화면 읽기 프로그램에는 한 번만 읽힌다
+            <tr key={u.unitId} className="relative border-b border-water-mist last:border-b-0 hover:bg-water-clear">
               <th scope="row" className="px-5 py-3 font-semibold whitespace-nowrap">
-                {t.unit(u.building, u.unitNo)}
+                <Link
+                  to={`/units/${u.unitId}`}
+                  className="text-water-deep underline underline-offset-4 after:absolute after:inset-0 focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-water-deep"
+                >
+                  {t.unit(u.building, u.unitNo)}
+                </Link>
               </th>
               <td className="px-5 py-3 text-right text-lead font-bold tabular-nums">{num(u.value)}</td>
               <td className="px-5 py-3 text-right text-ink-soft tabular-nums">{num(u.previousValue)}</td>
