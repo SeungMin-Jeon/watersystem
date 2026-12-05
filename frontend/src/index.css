@@ -1,6 +1,110 @@
+/*
+  디자인 기초 「헤아림」 (docs/design.md 4장, D-023)
+  - 값마다 "누구를 어떻게 배려하는가"를 적는다 (D-022 철학 ⑤ 이유 없는 것은 뺀다).
+  - 화면에서는 bg-water-deep, text-title, rounded-card 처럼 여기서 붙인 이름으로만 쓴다.
+    색 코드나 px 값을 컴포넌트에 직접 적지 않는다. 바꿀 때 이 파일 한 곳만 고치면 된다.
+*/
+
+/*
+  Pretendard: 한글 11,172자를 92조각으로 나눠 두고, 화면에 실제로 나온 글자가 든 조각만 받는다(dynamic subset).
+  로그인 화면은 수십 KB만 받는다. 오래된 폰과 데이터 요금이 적은 요금제를 쓰는 입주민을 위해서다.
+  파일은 외부 사이트가 아니라 우리 서버가 함께 준다(npm 패키지). 아파트 서버만 살아 있으면 글꼴도 뜬다.
+*/
+@import "pretendard/dist/web/variable/pretendardvariable-dynamic-subset.css";
 @import "tailwindcss";
 
-/* 고령 입주민을 위해 기본 글자를 크게 (본문 18px 이상, docs/screens.md 공통 원칙) */
-html {
-  font-size: 18px;
+@theme {
+  /* ── 글꼴 ── */
+  --font-sans: "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont, system-ui, "Apple SD Gothic Neo",
+    "Noto Sans KR", "Malgun Gothic", sans-serif;
+
+  /*
+    ── 색: 계량기 재료에서 가져온다 (철학 ⑥) ──
+    괄호 안은 흰 바탕 / 맑은 물 바탕에서의 글자 대비. 글자는 4.5:1 이상이어야 흐린 눈에도 읽힌다.
+  */
+  --color-*: initial; /* Tailwind 기본 색(파랑·보라 등)을 지운다. 여기 없는 색은 화면에 쓸 수 없다. */
+  --color-white: #ffffff;
+
+  /* 깊은 물: 주 버튼, 채워진 상태. 흰 글자를 올려도 5.94:1 */
+  --color-water-deep: #0a6c8c;
+  /* 깊은 물을 눌렀을 때. "눌렸다"를 색으로도 알려 준다 (7.69:1) */
+  --color-water-deeper: #085a75;
+  /* 맑은 물: 화면 바탕. 흰색보다 눈부심이 덜하고, 흰 카드·입력칸이 바탕에서 떠 보인다 */
+  --color-water-clear: #f3f8fa;
+  /* 물 안개: 안내 상자 바탕. 맑은 물보다 한 단계 짙어 "읽어 볼 것"이 면으로 구분된다 */
+  --color-water-mist: #e6f1f5;
+
+  /* 먹색: 글자와 (R3) 계량기 숫자창. 순수한 검정보다 덜 딱딱하다 (16.09:1 / 15.03:1) */
+  --color-ink: #14232b;
+  /* 옅은 먹색: 보조 글자. 흐리게 하되 4.5:1 아래로는 내리지 않는다 (7.06:1 / 6.59:1) */
+  --color-ink-soft: #4b5b63;
+  /*
+    물때 회색: 입력칸 테두리. 선은 줄이지만(원칙 4) "여기에 적는다"는 경계는 남긴다.
+    글자가 아닌 부품의 경계는 3:1 이상이어야 보인다 (3.04:1).
+  */
+  --color-line: #7e98a3;
+
+  /* 황동: "살펴볼 것"의 표시(점·면)에만 쓴다. 글자로는 대비가 모자라다 (3.98:1) */
+  --color-brass: #a8761c;
+  /* 황동 글자: 같은 빛을 어둡게 내려 글자로 쓸 수 있게 했다 (5.69:1) */
+  --color-brass-text: #8a5e12;
+  /* 황동 면: 살펴볼 것 안내 상자 바탕 */
+  --color-brass-soft: #fbf3e3;
+
+  /* 빨강: 진짜 오류에만 쓴다. 자주 보이면 놀라지 않게 되므로 아낀다 (6.54:1) */
+  --color-error: #b3261e;
+  --color-error-soft: #fcedeb;
+
+  /*
+    ── 글자 단계: 전부 키우지 않고 강약으로 크게 (원칙 6, 철학 ②) ──
+    rem 으로 적는다. 폰에서 "글자 크게"를 켠 분은 그만큼 함께 커진다.
+  */
+  /* 제목 28px: 화면마다 하나. 이 화면에서 할 일을 말한다 */
+  --text-title: 1.75rem;
+  --text-title--line-height: 1.35;
+  --text-title--letter-spacing: -0.02em;
+  --text-title--font-weight: 700;
+  /* 강조 20px: 버튼 글자와 입력한 값. 내가 누를 것과 내가 적은 것이 본문보다 또렷하다 */
+  --text-lead: 1.25rem;
+  --text-lead--line-height: 1.4;
+  --text-lead--letter-spacing: -0.01em;
+  /* 본문 18px: 안내, 이름표. 이보다 작은 글자는 두지 않는다 (screens.md 공통 원칙) */
+  --text-body: 1.125rem;
+  --text-body--line-height: 1.6;
+
+  /* ── 모서리: 물처럼 둥글게 (원칙 4) ── */
+  /* 카드 20px: 정보를 담는 면 */
+  --radius-card: 1.25rem;
+  /* 버튼·입력칸 16px: 손으로 누르는 것은 같은 모양이라 "누를 수 있는 것"이 한눈에 묶인다 */
+  --radius-control: 1rem;
+}
+
+@layer base {
+  html {
+    /*
+      예전에는 html { font-size: 18px } 로 모든 글자를 키웠다. 그러면 rem 으로 정해진 여백·높이까지 1.125배가 되고
+      (h-12 가 48px 이 아니라 54px), 폰의 "글자 크게" 설정도 무시된다. 이제 기본값(16px)으로 두고
+      본문 18px 은 위의 --text-body 가 맡는다.
+    */
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+  }
+
+  body {
+    @apply bg-water-clear text-body text-ink font-sans antialiased;
+    /* 숫자는 모두 같은 폭으로. 호수(501, 1203)와 검침값을 위아래로 견줄 때 자리가 맞는다 (원칙 5) */
+    font-variant-numeric: tabular-nums;
+    /* 한국어 줄바꿈을 낱말 단위로. "적어 주세" / "요"처럼 낱말이 쪼개져 다시 읽는 일을 막는다 */
+    word-break: keep-all;
+    overflow-wrap: anywhere;
+  }
+
+  /*
+    키보드로 움직일 때만 보이는 초점 테두리. 마우스나 손가락으로 누를 때는 그리지 않는다.
+    관리자 PC 에서 Tab 키로 칸을 옮기는 분이 지금 어디에 있는지 놓치지 않게 한다.
+  */
+  :focus-visible {
+    outline: 3px solid var(--color-water-deep);
+    outline-offset: 3px;
+  }
 }
