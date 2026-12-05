@@ -6,6 +6,7 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.ApplicationArguments;
 import org.springframework.boot.ApplicationRunner;
 import org.springframework.context.annotation.Profile;
+import org.springframework.core.annotation.Order;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Component;
@@ -18,6 +19,7 @@ import org.springframework.transaction.annotation.Transactional;
  */
 @Component
 @Profile("dev")
+@Order(1) // 468세대 가짜 데이터(DevFakeData)보다 먼저: 시험용 계정의 설정(da301 비밀번호 변경 필요)이 먼저 자리 잡게
 class DevFakeAccounts implements ApplicationRunner {
 
 	private static final Logger log = LoggerFactory.getLogger(DevFakeAccounts.class);

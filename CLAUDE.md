@@ -5,11 +5,11 @@
 최종 목표는 관리사무소를 설득해 **실제로 운영하는 것**이다. 설득을 위해 데모를 먼저 만들되, 데모와 운영은 같은 스택·같은 코드베이스로 간다.
 
 ## 현재 단계
-기획 → 구현 → 테스트 → 데모 배포 중 **[구현]** (2026-11-26 시작). 진행: DB 마이그레이션 V1~V8 완료, 로그인 API(로그인·로그아웃·내 정보·비밀번호 변경, D-018·D-020·D-021)와 개발용 가짜 계정 완료. 디자인 철학(D-022)과 시각 방향 「헤아림」(D-023) 확정, `docs/design.md`. 디자인 기초 코드(D-024: `frontend/src/index.css`의 `@theme`, Pretendard, 공용 부품 `frontend/src/components/`)와 로그인 화면 R1(D-025: 동 버튼 + 호수, 공개 API `/api/public/apartment`) 완료. 비밀번호 변경(R7)과 로그인 다음 화면은 자리만 있다(`screens/PendingScreens.tsx`). 데모 페이지 8개 확정(D-027, `docs/screens.md`의 "데모 페이지" P1~P8). P2 비밀번호 변경 완료, 페이지마다 주소를 둔다(react-router, D-028). 다음은 가짜 데이터 → P3 검침값 입력(계량기 숫자창) 순서. 관리자 비밀번호 재설정·잠금 해제는 계정 관리(A7) 기능에서 한다. 기능은 한 기능에 한 대화로 진행한다.
+기획 → 구현 → 테스트 → 데모 배포 중 **[구현]** (2026-11-26 시작). 진행: DB 마이그레이션 V1~V8 완료, 로그인 API(로그인·로그아웃·내 정보·비밀번호 변경, D-018·D-020·D-021)와 개발용 가짜 계정 완료. 디자인 철학(D-022)과 시각 방향 「헤아림」(D-023) 확정, `docs/design.md`. 디자인 기초 코드(D-024: `frontend/src/index.css`의 `@theme`, Pretendard, 공용 부품 `frontend/src/components/`)와 로그인 화면 R1(D-025: 동 버튼 + 호수, 공개 API `/api/public/apartment`) 완료. 비밀번호 변경(R7)과 로그인 다음 화면은 자리만 있다(`screens/PendingScreens.tsx`). 데모 페이지 8개 확정(D-027, `docs/screens.md`의 "데모 페이지" P1~P8). P2 비밀번호 변경 완료, 페이지마다 주소를 둔다(react-router, D-028). 데모용 가짜 데이터 완료(D-029 동 배치, D-030: `backend/.../dev/DevFakeData`·`DevFakeReadings`, 468세대·계정·13회차 검침 기록, dev 프로필만). 다음은 P3 검침값 입력(계량기 숫자창). 관리자 비밀번호 재설정·잠금 해제는 계정 관리(A7) 기능에서 한다. 기능은 한 기능에 한 대화로 진행한다.
 (단계가 바뀌면 이 줄과 `README.md`의 "진행 상태"를 함께 갱신할 것. 화면이 새로 생기면 `docs/images/`에 사진을 더한다. 저장소는 깃허브 공개, MIT, D-026)
 
 ## 핵심 사실 (바뀌지 않는 값)
-- 총 468세대, 6개 동: 가 72 / 나 84 / 다 72 / 라 84 / 마 72 / 바 84
+- 총 468세대, 6개 동: 가 72 / 나 72 / 다 72 / 라 84 / 마 84 / 바 84. 모든 동 6층, 가·나·다는 층마다 12호, 라·마·바는 층마다 14호 (D-029)
 - 사용자: 입주민(검침값 입력), 경비원(조회, 미작성 확인), 관리자(수정, 대리 입력, 계정·설정 관리). 현장 확인 인력은 체력적 부담이 큰 상황이고 고령 입주민도 많을 수 있다.
 - 핵심 문제: 직원이 세대마다 올라가 확인해야 하고, 미작성 세대는 다시 찾아가야 한다.
 - 계량기: 4자리 정수, 소수점 없음, 입주민은 단위 없이 숫자만 적는다. 호수는 `501` 형식 (D-013)
@@ -26,7 +26,7 @@
 
 ## 개발 명령
 - 프론트: `cd frontend && npm run dev` (http://localhost:5173, `/api`는 8080 백엔드로 프록시), `npm run build`, `npm run lint`
-- 백엔드: `cd backend && ./gradlew bootRun` (8080, DB 필요. `dev` 프로필로 떠서 가짜 계정 ga501·na201·da301(비밀번호 변경 필요)·guard1·admin1을 만든다. 비밀번호는 `application-dev.properties`), `./gradlew test`, `./gradlew build`. Gradle은 설치 없이 `gradlew`로 실행한다. (Spring Boot 4.2.0, Java 25, 패키지 `com.ukil.watersystem`)
+- 백엔드: `cd backend && ./gradlew bootRun` (8080, DB 필요. `dev` 프로필로 떠서 가짜 계정 ga501·na201·da301(비밀번호 변경 필요)·guard1·admin1과 468세대·입주민 계정·1년 치 검침 기록을 만든다. 이미 있으면 건너뛴다. 처음부터 다시 만들려면 `docker compose down -v` 후 다시 켠다. 비밀번호는 `application-dev.properties`), `./gradlew test`, `./gradlew build`. Gradle은 설치 없이 `gradlew`로 실행한다. (Spring Boot 4.2.0, Java 25, 패키지 `com.ukil.watersystem`)
 - DB: 루트에서 `docker compose up -d` (PostgreSQL 17, 127.0.0.1:5432), 중지는 `docker compose down`, 데이터까지 지우려면 `-v`. 접속 정보는 환경 변수 `DB_URL`/`DB_USER`/`DB_PASSWORD`로 바꿀 수 있고 기본값은 개발용이다. 테이블은 `backend/src/main/resources/db/migration/`의 Flyway SQL로만 만든다.
 - Docker 명령을 쓰려면 Docker Desktop 앱을 먼저 실행해 둔다.
 - 관찰된 문제(2026-11-26): 이미지를 내려받을 때 `docker-credential-desktop get`이 멈춰 pull이 끝나지 않았다. 원인은 확인하지 못했다(Docker Desktop의 로그인·약관 창 등 사용자 확인 대기 가능성). 공개 이미지는 `{}`만 든 빈 설정 폴더를 `DOCKER_CONFIG`로 지정해 받았다. 이 환경에서 Testcontainers 테스트는 같은 `DOCKER_CONFIG`와 `DOCKER_HOST=unix:///Users/yul/.docker/run/docker.sock`, `TESTCONTAINERS_RYUK_DISABLED=true`로 통과했다.
