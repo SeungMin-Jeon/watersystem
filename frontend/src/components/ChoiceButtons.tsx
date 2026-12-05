@@ -12,6 +12,10 @@ type Props = {
   error?: string
   /** 첫 번째 버튼. 빠진 값을 알려 줄 때 여기로 초점을 옮긴다 */
   firstRef?: Ref<HTMLInputElement>
+  /** 한 줄에 몇 개 (기본 3: 동 버튼). 둘 중 하나를 고를 때는 2 */
+  columns?: 2 | 3
+  /** 이름표를 화면에는 숨기고 화면 읽기 프로그램에만 읽힌다 (제목이 이미 무엇을 고르는지 말할 때) */
+  hideLegend?: boolean
 }
 
 /**
@@ -22,14 +26,14 @@ type Props = {
  * - 고른 것은 깊은 물로 채운다. "물이 찼다 = 골랐다" (원칙 3). 색만이 아니라 채움과 비움의 차이라 색을 구분하기 어려워도 보인다.
  * - 속은 진짜 라디오 버튼이다. 화면 읽기 프로그램이 "동, 3개 중 1번째, 선택됨"처럼 읽고, 키보드 화살표로도 고를 수 있다.
  */
-export function ChoiceButtons({ legend, options, value, onChange, error, firstRef }: Props) {
+export function ChoiceButtons({ legend, options, value, onChange, error, firstRef, columns = 3, hideLegend }: Props) {
   const name = useId()
   const errorId = `${name}-error`
 
   return (
     <fieldset className="flex flex-col gap-2" aria-describedby={error ? errorId : undefined}>
-      <legend className="mb-2 font-semibold text-ink">{legend}</legend>
-      <div className="grid grid-cols-3 gap-2">
+      <legend className={hideLegend ? 'sr-only' : 'mb-2 font-semibold text-ink'}>{legend}</legend>
+      <div className={columns === 2 ? 'grid grid-cols-2 gap-2' : 'grid grid-cols-3 gap-2'}>
         {options.map((option, index) => (
           <label
             key={option.value}

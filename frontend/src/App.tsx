@@ -4,6 +4,7 @@ import { fetchApartment, fetchMe, type ApartmentInfo, type Me } from './api'
 import { Notice } from './components/Notice'
 import { PrimaryButton } from './components/PrimaryButton'
 import { Screen } from './components/Screen'
+import { GuardScreen } from './screens/GuardScreen'
 import { HistoryScreen } from './screens/HistoryScreen'
 import { LoginScreen } from './screens/LoginScreen'
 import { PasswordChangeScreen } from './screens/PasswordChangeScreen'
@@ -27,7 +28,7 @@ type State =
  * 들어갈 수 없는 주소로 오면 갈 곳으로 돌려보낸다.
  * - 로그인 안 됨 → /login
  * - 비밀번호를 꼭 바꿔야 함 → /password (바꾸기 전에는 다른 페이지로 갈 수 없다, D-021)
- * - 로그인 됨 → / (역할별 첫 페이지: 입주민 P3 검침값 입력, 경비원·관리자는 아직 자리만)
+ * - 로그인 됨 → / (역할별 첫 페이지: 입주민 P3 검침값 입력, 경비원 P5 세대 현황, 관리자는 아직 자리만)
  */
 function App() {
   const [state, setState] = useState<State>({ status: 'loading' })
@@ -154,6 +155,13 @@ function App() {
             <ReadingScreen
               key={location.key}
               onHistory={() => navigate('/history')}
+              onChangePassword={() => navigate('/password')}
+              onLoggedOut={loggedOut}
+              onSessionExpired={sessionExpired}
+            />
+          ) : me.role === 'GUARD' ? (
+            <GuardScreen
+              key={location.key}
               onChangePassword={() => navigate('/password')}
               onLoggedOut={loggedOut}
               onSessionExpired={sessionExpired}

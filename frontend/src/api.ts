@@ -181,6 +181,31 @@ export async function fetchResidentHistory(year?: number): Promise<ResidentHisto
   return getJson(`/api/resident/reading/history${year ? `?year=${year}` : ''}`)
 }
 
+/** GET /api/guard/status: 이번 달 전 세대 (P5). 경비원·관리자가 본다 */
+export type GuardStatus = {
+  yearMonth: string
+  /** 비어 있으면 관리사무소가 아직 이번 달 회차를 만들지 않았다 */
+  deadlineAt: string | null
+  phase: Phase | null
+  /** 서버가 이 목록을 만든 시각 */
+  loadedAt: string
+  meterDigits: number
+  /** 동·호수 순서 */
+  units: {
+    building: string
+    unitNo: string
+    floor: number
+    /** 비어 있으면 아직 안 낸 집 */
+    value: number | null
+    submittedAt: string | null
+    writtenBy: WrittenBy | null
+  }[]
+}
+
+export async function fetchGuardStatus(): Promise<GuardStatus> {
+  return getJson('/api/guard/status')
+}
+
 /** 이번 달 값을 내지 못한 이유. 서버의 ResidentReadingService.ErrorCode 와 같다 */
 export type SubmitFailure =
   | { code: 'INVALID_VALUE' }

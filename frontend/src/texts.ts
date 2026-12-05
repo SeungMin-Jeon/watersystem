@@ -175,6 +175,30 @@ export const texts = {
     back: '이번 달 숫자 보기',
   },
 
+  /** P5 세대 현황 (경비원 첫 페이지, D-027) */
+  guard: {
+    eyebrow: (month: string, deadline: string) => `${month} 검침 · ${deadline}까지`,
+    eyebrowNoPeriod: (month: string) => `${month} 검침`,
+    titleTodo: (building: string, count: number) => `${building}동에 아직 안 적은 집 ${count}곳이에요`,
+    titleAllDone: (building: string) => `${building}동은 모두 적었어요`,
+    titleDone: (building: string, count: number) => `${building}동에서 적은 집 ${count}곳이에요`,
+    progress: (total: number, submitted: number) => `${total}집 중 ${submitted}집 적었어요`,
+    whole: (total: number, submitted: number, percent: number) => `아파트 전체 ${total}집 중 ${submitted}집 (${percent}%)`,
+    loadedAt: (time: string) => `${time}에 불러온 내용이에요`,
+    buildingLegend: '동',
+    viewLegend: '볼 집',
+    viewTodo: (count: number) => `안 적은 집 ${count}`,
+    viewDone: (count: number) => `적은 집 ${count}`,
+    floor: (floor: number) => `${floor}층`,
+    floorAllDone: '모두 적었어요',
+    floorNoneDone: '아직 없어요',
+    unit: (unitNo: string) => `${unitNo}호`,
+    refresh: '다시 불러오기',
+    refreshBusy: '불러오고 있어요…',
+    noPeriod: '관리사무소가 아직 이번 달 적는 날을 정하지 않았어요.',
+    loadFailed: '목록을 불러오지 못했어요. 인터넷이 되는지 확인하고 다시 불러와 주세요.',
+  },
+
   /** 로그인 다음 화면(R2·G2·A2)이 생기기 전까지의 자리 */
   signedInPending: {
     titleResident: (buildingName: string, unitNo: string) => `${buildingName}동 ${unitNo}호로 들어왔어요`,
