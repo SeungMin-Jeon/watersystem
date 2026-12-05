@@ -22,7 +22,7 @@ public class PasswordChangeRequiredFilter extends OncePerRequestFilter {
 
 	/** 비밀번호를 바꾸기 전에도 쓸 수 있는 주소 */
 	private static final Set<String> ALLOWED = Set.of("/api/auth/me", "/api/auth/password", "/api/auth/logout",
-			"/api/auth/csrf");
+			"/api/auth/csrf", "/api/public/apartment");
 
 	@Override
 	protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain chain)

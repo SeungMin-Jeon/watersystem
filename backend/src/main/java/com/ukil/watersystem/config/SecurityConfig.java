@@ -49,6 +49,8 @@ public class SecurityConfig {
 				.requestMatchers("/actuator/health/**").permitAll()
 				.requestMatchers(HttpMethod.GET, "/api/auth/csrf").permitAll()
 				.requestMatchers(HttpMethod.POST, "/api/auth/login").permitAll()
+				// 로그인 화면이 로그인 전에 아파트 이름과 동 목록을 받는다 (D-025)
+				.requestMatchers(HttpMethod.GET, "/api/public/apartment").permitAll()
 				.anyRequest().authenticated())
 			// CSRF 방어: 화면은 XSRF-TOKEN 쿠키 값을 읽어 X-XSRF-TOKEN 헤더로 보낸다. 이 쿠키는 화면이 읽어야 하므로
 			// HttpOnly 가 아니다. 로그인 쿠키(SESSION)는 HttpOnly 이다.
