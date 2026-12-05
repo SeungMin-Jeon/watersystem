@@ -156,6 +156,31 @@ export async function fetchResidentReading(): Promise<ResidentReading> {
   return getJson('/api/resident/reading')
 }
 
+/** GET /api/resident/reading/history: 한 해의 달마다 기록 (P4) */
+export type ResidentHistory = {
+  buildingName: string
+  unitNo: string
+  unitLabel: string
+  meterDigits: number
+  year: number
+  /** 볼 수 있는 가장 이른 해와 올해. "작년 보기"를 보여 줄지 정한다 */
+  firstYear: number
+  thisYear: number
+  months: {
+    yearMonth: string
+    /** 비어 있으면 그달 기록이 없다 */
+    value: number | null
+    /** 그달 쓴 양. 직전 기록이 없거나 값이 줄었으면 비어 있다 */
+    usage: number | null
+    writtenBy: WrittenBy | null
+    needsReview: boolean
+  }[]
+}
+
+export async function fetchResidentHistory(year?: number): Promise<ResidentHistory> {
+  return getJson(`/api/resident/reading/history${year ? `?year=${year}` : ''}`)
+}
+
 /** 이번 달 값을 내지 못한 이유. 서버의 ResidentReadingService.ErrorCode 와 같다 */
 export type SubmitFailure =
   | { code: 'INVALID_VALUE' }

@@ -2,7 +2,7 @@ package com.ukil.watersystem.reading;
 
 /**
  * 값을 누가 적었는지. 화면은 이 값으로 "내가 적음 / 관리사무소가 대신 적음 / …"을 보여 준다 (D-010).
- * DB 의 source(어떻게 들어왔는지)와 마지막으로 고친 계정의 역할을 합쳐 정한다.
+ * DB 의 source(어떻게 들어왔는지)와, 관리자가 남이 적은 값을 고쳤는지를 합쳐 정한다.
  */
 public enum WrittenBy {
 	/** 입주민이 직접 적음 */
@@ -16,13 +16,13 @@ public enum WrittenBy {
 	/** 시작할 때 관리사무소가 넣은 기준값 (D-011) */
 	BASELINE;
 
-	/** @param updatedByAdmin 마지막으로 고친 계정이 관리자인지 */
-	static WrittenBy of(String source, boolean updatedByAdmin) {
+	/** @param editedByAdmin 마지막으로 고친 계정이 관리자이고, 처음 적은 계정과 다른지 (관리자가 남의 값을 고침) */
+	static WrittenBy of(String source, boolean editedByAdmin) {
 		return switch (source) {
-			case "RESIDENT" -> updatedByAdmin ? OFFICE_EDITED : RESIDENT;
+			case "RESIDENT" -> editedByAdmin ? OFFICE_EDITED : RESIDENT;
 			case "ADMIN_PROXY" -> OFFICE_PROXY;
-			case "PENALTY" -> updatedByAdmin ? OFFICE_EDITED : AUTO;
-			case "BASELINE" -> updatedByAdmin ? OFFICE_EDITED : BASELINE;
+			case "PENALTY" -> editedByAdmin ? OFFICE_EDITED : AUTO;
+			case "BASELINE" -> editedByAdmin ? OFFICE_EDITED : BASELINE;
 			default -> throw new IllegalArgumentException(source);
 		};
 	}

@@ -16,12 +16,14 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 /**
  * 입주민 검침값 API (P3). 입주민 계정만 부를 수 있다 (SecurityConfig).
  * - GET /api/resident/reading : 이번 달 상황 (회차, 낸 값, 지난달 값)
  * - PUT /api/resident/reading : 이번 달 값을 적거나 고친다. 성공하면 바뀐 상황을, 실패하면 400/409 와 이유 코드
+ * - GET /api/resident/reading/history?year=2026 : 한 해의 달마다 기록 (P4). year 가 없으면 올해
  *
  * 같은 요청을 여러 번 보내도 결과가 같으므로(이번 달 값 = 이 값) PUT 이다.
  */
@@ -72,10 +74,34 @@ class ResidentReadingController {
 		}
 	}
 
-	private final ResidentReadingService service;
+	record MonthDto(String yearMonth, BigDecimal value, BigDecimal usage, WrittenBy writtenBy, boolean needsReview) {
+	}
 
-	ResidentReadingController(ResidentReadingService service) {
+	/** firstYear ~ thisYear 사이만 볼 수 있다. 화면은 이 범위로 "작년 보기"를 보여 줄지 정한다 */
+	@JsonInclude(JsonInclude.Include.ALWAYS)
+	record HistoryResponse(String buildingName, String unitNo, String unitLabel, int meterDigits, int year,
+			int firstYear, int thisYear, java.util.List<MonthDto> months) {
+	}
+
+	private final ResidentReadingService service;
+	private final ResidentHistoryService historyService;
+
+	ResidentReadingController(ResidentReadingService service, ResidentHistoryService historyService) {
 		this.service = service;
+		this.historyService = historyService;
+	}
+
+	@GetMapping("/history")
+	HistoryResponse history(@AuthenticationPrincipal AccountPrincipal principal,
+			@RequestParam(required = false) Integer year) {
+		var h = historyService.history(principal.getAccountId(), year);
+		return new HistoryResponse(h.buildingName(), h.unitNo(), h.settings().unitLabel(), h.settings().digits(),
+				h.year(), h.firstYear(), h.thisYear(),
+				h.months()
+					.stream()
+					.map(m -> new MonthDto(java.time.YearMonth.from(m.yearMonth()).toString(), m.value(), m.usage(),
+							m.writtenBy(), m.needsReview()))
+					.toList());
 	}
 
 	@GetMapping

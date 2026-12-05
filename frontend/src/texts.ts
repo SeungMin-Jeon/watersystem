@@ -92,7 +92,7 @@ export const texts = {
     RESIDENT: '내가 적음',
     OFFICE_PROXY: '관리사무소가 대신 적음',
     OFFICE_EDITED: '관리사무소가 고침',
-    AUTO: '기한이 지나 자동으로 적힘',
+    AUTO: '자동으로 적힘',
     BASELINE: '처음 등록한 숫자',
   },
 
@@ -156,6 +156,23 @@ export const texts = {
     // 아래쪽 글자 버튼
     history: '올해 기록 보기',
     changePassword: '비밀번호 바꾸기',
+  },
+
+  /** P4 올해 기록 (입주민, D-027) */
+  history: {
+    titleThisYear: '올해 기록',
+    titleYear: (year: number) => `${year}년 기록`,
+    body: '달마다 적은 숫자와 그달 쓴 물의 양이에요.',
+    loadFailed: '기록을 불러오지 못했어요. 인터넷이 되는지 확인하고 다시 불러와 주세요.',
+    usage: (amount: number, unitLabel: string) => `${amount}${unitLabel} 썼어요`,
+    autoAdded: (amount: number) => `${amount} 더해졌어요`,
+    notYet: '아직 안 냈어요',
+    missing: '기록이 없어요',
+    needsReview: '지난달보다 작아 관리사무소가 살펴보고 있어요',
+    empty: '이 해에는 기록이 없어요.',
+    earlier: (year: number) => `${year}년 기록 보기`,
+    later: (year: number) => `${year}년 기록 보기`,
+    back: '이번 달 숫자 보기',
   },
 
   /** 로그인 다음 화면(R2·G2·A2)이 생기기 전까지의 자리 */

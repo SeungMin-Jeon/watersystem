@@ -19,10 +19,10 @@ public class ReadingStore {
 
 	/** 검침 기록 한 건 */
 	public record Reading(long id, BigDecimal value, String source, Instant submittedAt, Instant updatedAt,
-			boolean updatedByAdmin, String reviewStatus, String reviewReason) {
+			boolean editedByAdmin, String reviewStatus, String reviewReason) {
 
 		public WrittenBy writtenBy() {
-			return WrittenBy.of(source, updatedByAdmin);
+			return WrittenBy.of(source, editedByAdmin);
 		}
 	}
 
@@ -61,7 +61,7 @@ public class ReadingStore {
 	 */
 	public Optional<Reading> reading(long unitId, long periodId, boolean lock) {
 		return jdbc.sql("""
-				SELECT r.id, r.value, r.source, r.submitted_at, r.updated_at, ua.role = 'ADMIN' AS updated_by_admin,
+				SELECT r.id, r.value, r.source, r.submitted_at, r.updated_at, coalesce(ua.role = 'ADMIN' AND r.updated_by IS DISTINCT FROM r.created_by, false) AS edited_by_admin,
 				       r.review_status, r.review_reason
 				  FROM meter_reading r
 				  LEFT JOIN account ua ON ua.id = r.updated_by
