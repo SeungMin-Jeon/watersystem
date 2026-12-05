@@ -15,6 +15,7 @@ import { useLogout } from '../useLogout'
 const t = texts.admin
 
 type Props = {
+  onAccounts: () => void
   onChangePassword: () => void
   onLoggedOut: () => void
   onSessionExpired: () => void
@@ -43,7 +44,7 @@ const matches: Record<StatusFilter, (u: Unit) => boolean> = {
  * - 아래: 468세대 표. 상태·동으로 거르고 호수로 찾는다. 고른 것은 주소에 담는다(?status=review&building=가&q=5).
  * - 지난 회차도 볼 수 있다(?month=2026-11). 자동 부과가 실제로 어떻게 적혔는지 보여 줄 수 있다.
  */
-export function AdminScreen({ onChangePassword, onLoggedOut, onSessionExpired }: Props) {
+export function AdminScreen({ onAccounts, onChangePassword, onLoggedOut, onSessionExpired }: Props) {
   const flash = useFlash()
   const [params, setParams] = useSearchParams()
   const month = params.get('month') ?? undefined
@@ -150,6 +151,7 @@ export function AdminScreen({ onChangePassword, onLoggedOut, onSessionExpired }:
           )}
         </div>
         <nav className="flex gap-6">
+          <TextButton label={t.accounts} onClick={onAccounts} />
           <TextButton label={texts.reading.changePassword} onClick={onChangePassword} />
           <TextButton label={loggingOut ? texts.logoutBusy : texts.logout} onClick={logout} />
         </nav>

@@ -211,6 +211,7 @@ export const texts = {
     earlier: (month: string) => `‹ ${month} 보기`,
     later: (month: string) => `${month} 보기 ›`,
     thisMonth: '이번 달로 돌아가기',
+    accounts: '계정 관리',
     todoCard: '안 적은 집',
     todoCount: (count: number) => `${count}곳`,
     todoDue: (days: number) => (days > 0 ? `기한까지 ${days}일 남았어요` : days === 0 ? '오늘이 기한이에요' : '기한이 지났어요'),
@@ -333,6 +334,60 @@ export const texts = {
     reason: (reason: string) => `까닭: ${reason}`,
     loadFailed: '세대 기록을 불러오지 못했어요. 인터넷이 되는지 확인하고 다시 들어와 주세요.',
     notFound: '없는 세대예요. 검침 현황에서 다시 골라 주세요.',
+  },
+
+  /** P8 계정 관리 (관리자, D-027) */
+  accounts: {
+    back: '‹ 검침 현황으로',
+    eyebrow: '계정 관리',
+    title: '비밀번호를 잊었거나 잠긴 분을 도와드려요',
+    body: '비밀번호를 새로 만들면 임시 비밀번호가 한 번 보여요. 입주민은 그 비밀번호로 들어와 바로 새 비밀번호로 바꿔요.',
+    kindLegend: '구분',
+    kind: {
+      all: (n: number) => `전체 ${n}`,
+      locked: (n: number) => `잠긴 계정 ${n}`,
+      staff: (n: number) => `직원 ${n}`,
+    },
+    buildingLegend: '동',
+    buildingAll: '전체',
+    search: '아이디나 호수 찾기',
+    searchHint: '예: ga501, 501',
+    showing: (n: number) => `${n}개를 보고 있어요`,
+    none: '맞는 계정이 없어요.',
+    columns: {
+      loginId: '아이디',
+      who: '세대·직원',
+      status: '상태',
+      lastLogin: '마지막 로그인',
+      actions: '할 일',
+    },
+    unit: (building: string, unitNo: string) => `${building}동 ${unitNo}호`,
+    role: { RESIDENT: '입주민', GUARD: '경비원', ADMIN: '관리자' },
+    status: {
+      locked: (time: string) => `잠김 (${time}까지)`,
+      mustChange: '새 비밀번호로 바꾸기 전',
+      failed: (n: number) => `비밀번호 ${n}번 틀림`,
+      normal: '정상',
+    },
+    neverLoggedIn: '아직 없음',
+    reset: '비밀번호 새로 만들기',
+    unlock: '잠금 풀기',
+    unlockBusy: '푸는 중…',
+    confirmReset: (loginId: string) =>
+      `${loginId}의 비밀번호를 새로 만들까요? 지금 비밀번호는 더 쓸 수 없고, 로그인해 있던 휴대폰·PC는 모두 로그아웃돼요.`,
+    confirmYes: '새로 만들기',
+    confirmBusy: '만들고 있어요…',
+    cancel: '그만두기',
+    temporaryTitle: (loginId: string) => `${loginId}의 임시 비밀번호`,
+    temporaryBody:
+      '입주민께 알려 드려 주세요. 이 비밀번호로 처음 들어오면 새 비밀번호로 바꾸게 돼요. 이 칸을 닫으면 다시 볼 수 없어요.',
+    temporaryDone: '알려 드렸어요',
+    unlocked: (loginId: string) => `${loginId}의 잠금을 풀었어요. 바로 다시 로그인할 수 있어요.`,
+    errors: {
+      SELF: '내 비밀번호는 여기서 만들 수 없어요. "비밀번호 바꾸기"로 바꿔 주세요.',
+      NETWORK: '처리하지 못했어요. 인터넷이 되는지 확인하고 다시 눌러 주세요.',
+    },
+    loadFailed: '계정 목록을 불러오지 못했어요. 인터넷이 되는지 확인하고 다시 들어와 주세요.',
   },
 
   /** 경비원·관리자 페이지에서 목록을 아직 못 받았을 때의 제목 */

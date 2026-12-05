@@ -4,6 +4,7 @@ import { fetchApartment, fetchMe, type ApartmentInfo, type Me } from './api'
 import { Notice } from './components/Notice'
 import { PrimaryButton } from './components/PrimaryButton'
 import { Screen } from './components/Screen'
+import { AccountsScreen } from './screens/AccountsScreen'
 import { AdminScreen } from './screens/AdminScreen'
 import { GuardScreen } from './screens/GuardScreen'
 import { HistoryScreen } from './screens/HistoryScreen'
@@ -146,6 +147,20 @@ function App() {
         }
       />
       <Route
+        path="/accounts"
+        element={
+          !me ? (
+            <Navigate to="/login" replace />
+          ) : me.mustChangePassword ? (
+            <Navigate to="/password" replace />
+          ) : me.role !== 'ADMIN' ? (
+            <Navigate to="/" replace />
+          ) : (
+            <AccountsScreen onBack={() => navigate('/')} onSessionExpired={sessionExpired} />
+          )
+        }
+      />
+      <Route
         path="/units/:unitId"
         element={
           !me ? (
@@ -188,6 +203,7 @@ function App() {
             />
           ) : (
             <AdminScreen
+              onAccounts={() => navigate('/accounts')}
               onChangePassword={() => navigate('/password')}
               onLoggedOut={loggedOut}
               onSessionExpired={sessionExpired}

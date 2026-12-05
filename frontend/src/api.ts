@@ -334,6 +334,59 @@ async function unitAction(
   return { ok: false, failure: 'NETWORK' }
 }
 
+/** GET /api/admin/accounts: 모든 계정 (P8). 직원 먼저, 그다음 동·호수 순서 */
+export type AdminAccount = {
+  id: number
+  loginId: string
+  role: 'RESIDENT' | 'GUARD' | 'ADMIN'
+  /** 입주민만 있다 */
+  building: string | null
+  unitNo: string | null
+  /** 직원만 있다 */
+  displayName: string | null
+  locked: boolean
+  lockedUntil: string | null
+  failedLoginCount: number
+  mustChangePassword: boolean
+  lastLoginAt: string | null
+}
+
+export async function fetchAccounts(): Promise<AdminAccount[]> {
+  return getJson('/api/admin/accounts')
+}
+
+/** 비밀번호 새로 만들기. 임시 비밀번호는 이 응답에서 한 번만 받는다 */
+export async function resetAccountPassword(
+  accountId: number,
+): Promise<
+  | { ok: true; loginId: string; temporaryPassword: string }
+  | { ok: false; failure: 'SELF' | 'NETWORK' | 'SESSION_EXPIRED' }
+> {
+  let res: Response
+  try {
+    res = await send('POST', `/api/admin/accounts/${accountId}/password-reset`)
+  } catch {
+    return { ok: false, failure: 'NETWORK' }
+  }
+  if (res.ok) return { ok: true, ...(await res.json()) }
+  if (res.status === 401) return { ok: false, failure: 'SESSION_EXPIRED' }
+  const code = (await res.json().catch(() => null))?.code
+  return { ok: false, failure: code === 'SELF' ? 'SELF' : 'NETWORK' }
+}
+
+export async function unlockAccount(
+  accountId: number,
+): Promise<{ ok: true; account: AdminAccount } | { ok: false; failure: 'NETWORK' | 'SESSION_EXPIRED' }> {
+  let res: Response
+  try {
+    res = await send('POST', `/api/admin/accounts/${accountId}/unlock`)
+  } catch {
+    return { ok: false, failure: 'NETWORK' }
+  }
+  if (res.ok) return { ok: true, account: await res.json() }
+  return { ok: false, failure: res.status === 401 ? 'SESSION_EXPIRED' : 'NETWORK' }
+}
+
 /** 이번 달 값을 내지 못한 이유. 서버의 ResidentReadingService.ErrorCode 와 같다 */
 export type SubmitFailure =
   | { code: 'INVALID_VALUE' }
