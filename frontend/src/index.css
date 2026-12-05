@@ -72,6 +72,31 @@
   --text-body: 1.125rem;
   --text-body--line-height: 1.6;
 
+  /*
+    계량기 숫자 44px: 숫자창(P3)의 숫자. 계량기의 숫자 바퀴처럼 화면에서 가장 크다.
+    폰 가장자리에서 네 칸이 한 줄에 들어가는 가장 큰 크기다 (360px 폭 폰 기준).
+  */
+  --text-meter: 2.75rem;
+  --text-meter--line-height: 1;
+  --text-meter--font-weight: 700;
+
+  /*
+    ── 움직임 ──
+    숫자를 누르면 계량기 바퀴처럼 아래에서 굴러 올라온다 (원칙 8). 0.2초: "눌렸다"를 알 만큼만 짧게.
+    폰의 "동작 줄이기"를 켠 분께는 움직이지 않는다 (motion-safe: 로만 쓴다).
+  */
+  --animate-roll: roll 0.2s ease-out;
+  @keyframes roll {
+    from {
+      transform: translateY(60%);
+      opacity: 0;
+    }
+    to {
+      transform: none;
+      opacity: 1;
+    }
+  }
+
   /* ── 모서리: 물처럼 둥글게 (원칙 4) ── */
   /* 카드 20px: 정보를 담는 면 */
   --radius-card: 1.25rem;

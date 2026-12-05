@@ -109,6 +109,79 @@ export async function changePassword(
   return { code: 'NETWORK' }
 }
 
+// ── 검침값 (P3) ──
+
+/** 값을 누가 적었는지 (D-010). 서버의 WrittenBy 와 같다 */
+export type WrittenBy = 'RESIDENT' | 'OFFICE_PROXY' | 'OFFICE_EDITED' | 'AUTO' | 'BASELINE'
+
+/** 적는 기간 전 / 적는 기간 / 기한 지남 */
+export type Phase = 'BEFORE_OPEN' | 'OPEN' | 'CLOSED'
+
+/** GET /api/resident/reading: 입주민의 이번 달 상황 */
+export type ResidentReading = {
+  buildingName: string
+  unitNo: string
+  /** 단위 이름 (m³) */
+  unitLabel: string
+  /** 계량기 자릿수 (4) */
+  meterDigits: number
+  /** 비어 있으면 관리사무소가 아직 이번 달 회차를 만들지 않았다 */
+  period: {
+    /** 2026-12 */
+    yearMonth: string
+    opensAt: string
+    deadlineAt: string
+    /** 안 내면 자동으로 적히는 날 (2026-12-13). 부과를 쓰지 않으면 비어 있다 */
+    penaltyDate: string | null
+    penaltyAmount: number | null
+    phase: Phase
+  } | null
+  reading: {
+    value: number
+    writtenBy: WrittenBy
+    submittedAt: string
+    updatedAt: string
+    /** 지난달보다 작아 관리사무소가 살펴볼 값 (D-012) */
+    needsReview: boolean
+  } | null
+  previous: { yearMonth: string; value: number } | null
+  /** 지금 적거나 고칠 수 있는지 (적는 기간이고, 관리사무소가 적은 값이 아님) */
+  canWrite: boolean
+}
+
+/** 로그인 시간이 지나 서버가 거절했다. 화면은 로그인 화면으로 보낸다 */
+export class SessionExpiredError extends Error {}
+
+export async function fetchResidentReading(): Promise<ResidentReading> {
+  return getJson('/api/resident/reading')
+}
+
+/** 이번 달 값을 내지 못한 이유. 서버의 ResidentReadingService.ErrorCode 와 같다 */
+export type SubmitFailure =
+  | { code: 'INVALID_VALUE' }
+  | { code: 'NOT_OPEN' }
+  | { code: 'ENTERED_BY_OFFICE' }
+  | { code: 'SESSION_EXPIRED' }
+  | { code: 'NETWORK' }
+
+export async function submitReading(
+  value: number,
+): Promise<{ ok: true; reading: ResidentReading } | { ok: false; failure: SubmitFailure }> {
+  let res: Response
+  try {
+    res = await send('PUT', '/api/resident/reading', { value })
+  } catch {
+    return { ok: false, failure: { code: 'NETWORK' } }
+  }
+  if (res.ok) return { ok: true, reading: await res.json() }
+  if (res.status === 401) return { ok: false, failure: { code: 'SESSION_EXPIRED' } }
+  const body = await res.json().catch(() => null)
+  if (body?.code === 'INVALID_VALUE' || body?.code === 'NOT_OPEN' || body?.code === 'ENTERED_BY_OFFICE') {
+    return { ok: false, failure: { code: body.code } }
+  }
+  return { ok: false, failure: { code: 'NETWORK' } }
+}
+
 export async function logout(): Promise<void> {
   const res = await post('/api/auth/logout')
   if (!res.ok) throw new ApiError(`logout ${res.status}`)
@@ -130,13 +203,25 @@ async function request(path: string, init?: RequestInit): Promise<Response> {
  * 로그인하면 서버가 토큰을 새로 바꿔 쿠키로 내려 주므로, 보낼 때마다 쿠키에서 새로 읽는다.
  */
 async function post(path: string, body?: unknown): Promise<Response> {
+  return send('POST', path, body)
+}
+
+/** 읽기 요청. 로그인 시간이 지났으면 SessionExpiredError, 그 밖의 실패는 ApiError */
+async function getJson<T>(path: string): Promise<T> {
+  const res = await request(path)
+  if (res.status === 401) throw new SessionExpiredError()
+  if (!res.ok) throw new ApiError(`${path} ${res.status}`)
+  return res.json()
+}
+
+async function send(method: 'POST' | 'PUT', path: string, body?: unknown): Promise<Response> {
   let token = readCookie('XSRF-TOKEN')
   if (!token) {
     await request('/api/auth/csrf')
     token = readCookie('XSRF-TOKEN')
   }
   return request(path, {
-    method: 'POST',
+    method,
     headers: {
       ...(body === undefined ? {} : { 'Content-Type': 'application/json' }),
       ...(token ? { 'X-XSRF-TOKEN': token } : {}),

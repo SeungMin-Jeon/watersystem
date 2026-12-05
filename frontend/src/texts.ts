@@ -84,6 +84,80 @@ export const texts = {
     },
   },
 
+  /** 동·호수 표시 (가동 501호) */
+  unitName: (buildingName: string, unitNo: string) => `${buildingName}동 ${unitNo}호`,
+
+  /** 누가 적었는지 (D-010). 입주민 화면(P3·P4)과 관리자 화면이 함께 쓴다 */
+  writtenBy: {
+    RESIDENT: '내가 적음',
+    OFFICE_PROXY: '관리사무소가 대신 적음',
+    OFFICE_EDITED: '관리사무소가 고침',
+    AUTO: '기한이 지나 자동으로 적힘',
+    BASELINE: '처음 등록한 숫자',
+  },
+
+  /** P3 검침값 입력 (입주민 첫 페이지, D-027) */
+  reading: {
+    loading: '이번 달 정보를 불러오고 있어요…',
+    loadFailed: '이번 달 정보를 불러오지 못했어요. 인터넷이 되는지 확인하고 다시 불러와 주세요.',
+    retry: '다시 불러오기',
+
+    // 1. 숫자 적기
+    titleEnter: '계량기 숫자를 그대로 적어 주세요',
+    deadline: (monthDay: string, daysLeft: number) =>
+      daysLeft <= 0 ? `오늘(${monthDay})까지 적어 주세요` : `${monthDay}까지 적어 주세요 · ${daysLeft}일 남았어요`,
+    previousLabel: (month: string) => `지난달(${month})에 적은 숫자`,
+    // 왜 지난달 숫자를 보여 주는지 (철학 ④)
+    previousReason: '잘못 읽었는지 바로 견줘 볼 수 있게 함께 보여 드려요.',
+    meterLabel: (digits: number) => `계량기 숫자 ${digits}자리`,
+    meterHint: '숫자창을 누르면 숫자 자판이 나와요. 앞자리가 0이면 0도 적어 주세요.',
+    submitEnter: '다 적었어요',
+    errors: {
+      incomplete: (digits: number) => `${digits}칸을 모두 채워 주세요.`,
+      network: '서버와 연결되지 않았어요. 인터넷이 되는지 확인하고 다시 눌러 주세요.',
+      invalid: '계량기에 나올 수 없는 숫자예요. 한 번 더 확인해 주세요.',
+      notOpen: '지금은 적는 기간이 아니에요. 화면을 새로 불러왔어요.',
+      enteredByOffice: '관리사무소가 이번 달 숫자를 적었어요. 고쳐야 하면 관리사무소에 말씀해 주세요.',
+    },
+
+    // 2. 확인 (팝업이 아니라 같은 페이지 전체, D-027)
+    titleConfirm: (digits: string) => `${digits} 맞나요?`,
+    confirmBody: '계량기 숫자창과 한 번 더 견줘 보세요.',
+    // 막지 않는다 (D-012). 이유와 함께 "그대로 내도 된다"를 말해 준다
+    decreased: (previous: string) =>
+      `지난달(${previous})보다 작아요. 다시 한번 봐 주세요. 맞다면 그대로 내도 괜찮아요.`,
+    retype: '다시 적기',
+    submitConfirm: '맞아요, 낼게요',
+    submitBusy: '내고 있어요…',
+
+    // 3. 냈어요
+    titleDone: '이번 달 숫자를 냈어요',
+    titleDoneByOffice: '관리사무소가 이번 달 숫자를 적었어요',
+    titleDoneAuto: '기한이 지나 이번 달 숫자가 자동으로 적혔어요',
+    submittedAt: (dateTime: string) => `${dateTime}에 냈어요`,
+    updatedAt: (dateTime: string) => `${dateTime}에 고쳤어요`,
+    canEditUntil: (monthDay: string) => `기한(${monthDay})까지 고칠 수 있어요.`,
+    edit: '고치기',
+    cancelEdit: '고치지 않고 돌아가기',
+    needsReview: '지난달보다 작은 숫자라 관리사무소가 한 번 살펴볼 거예요. 맞게 적었다면 그대로 두셔도 돼요.',
+    closedWithValue: '기한이 지나 고칠 수 없어요. 고쳐야 하면 관리사무소에 말씀해 주세요.',
+    officeWritten: '관리사무소가 적은 숫자예요. 고쳐야 하면 관리사무소에 말씀해 주세요.',
+
+    // 적는 기간이 아닐 때
+    titleBeforeOpen: '아직 적는 날이 아니에요',
+    opensOn: (monthDay: string) => `${monthDay}부터 적을 수 있어요.`,
+    noPeriod: '관리사무소가 이번 달 적는 날을 정하면 적을 수 있어요.',
+    titleMissed: '이번 달 숫자를 내지 못했어요',
+    missed: (monthDay: string) => `기한(${monthDay})이 지났어요. 관리사무소에 말씀해 주세요.`,
+    // 자동 부과를 미리 알려 준다 (D-004). 갑자기 늘어난 숫자에 놀라지 않게
+    penaltyNotice: (monthDay: string, amount: number) =>
+      `말씀이 없으면 ${monthDay}에 지난달 숫자에 ${amount}을 더한 값이 자동으로 적혀요.`,
+
+    // 아래쪽 글자 버튼
+    history: '올해 기록 보기',
+    changePassword: '비밀번호 바꾸기',
+  },
+
   /** 로그인 다음 화면(R2·G2·A2)이 생기기 전까지의 자리 */
   signedInPending: {
     titleResident: (buildingName: string, unitNo: string) => `${buildingName}동 ${unitNo}호로 들어왔어요`,

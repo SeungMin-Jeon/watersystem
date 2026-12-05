@@ -51,6 +51,10 @@ public class SecurityConfig {
 				.requestMatchers(HttpMethod.POST, "/api/auth/login").permitAll()
 				// 로그인 화면이 로그인 전에 아파트 이름과 동 목록을 받는다 (D-025)
 				.requestMatchers(HttpMethod.GET, "/api/public/apartment").permitAll()
+				// 역할별 API (D-003): 입주민은 자기 집 값만, 경비원은 보기만, 관리자는 고치기·계정 관리까지
+				.requestMatchers("/api/resident/**").hasRole("RESIDENT")
+				.requestMatchers("/api/guard/**").hasAnyRole("GUARD", "ADMIN")
+				.requestMatchers("/api/admin/**").hasRole("ADMIN")
 				.anyRequest().authenticated())
 			// CSRF 방어: 화면은 XSRF-TOKEN 쿠키 값을 읽어 X-XSRF-TOKEN 헤더로 보낸다. 이 쿠키는 화면이 읽어야 하므로
 			// HttpOnly 가 아니다. 로그인 쿠키(SESSION)는 HttpOnly 이다.

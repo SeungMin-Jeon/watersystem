@@ -6,6 +6,7 @@ import { PrimaryButton } from './components/PrimaryButton'
 import { Screen } from './components/Screen'
 import { LoginScreen } from './screens/LoginScreen'
 import { PasswordChangeScreen } from './screens/PasswordChangeScreen'
+import { ReadingScreen } from './screens/ReadingScreen'
 import { SignedInPending } from './screens/PendingScreens'
 import { texts } from './texts'
 import type { Flash, FlashState } from './useFlash'
@@ -25,7 +26,7 @@ type State =
  * 들어갈 수 없는 주소로 오면 갈 곳으로 돌려보낸다.
  * - 로그인 안 됨 → /login
  * - 비밀번호를 꼭 바꿔야 함 → /password (바꾸기 전에는 다른 페이지로 갈 수 없다, D-021)
- * - 로그인 됨 → / (역할별 첫 페이지. 지금은 자리만)
+ * - 로그인 됨 → / (역할별 첫 페이지: 입주민 P3 검침값 입력, 경비원·관리자는 아직 자리만)
  */
 function App() {
   const [state, setState] = useState<State>({ status: 'loading' })
@@ -134,6 +135,13 @@ function App() {
             <Navigate to="/login" replace />
           ) : me.mustChangePassword ? (
             <Navigate to="/password" replace />
+          ) : me.role === 'RESIDENT' ? (
+            <ReadingScreen
+              key={location.key}
+              onChangePassword={() => navigate('/password')}
+              onLoggedOut={loggedOut}
+              onSessionExpired={sessionExpired}
+            />
           ) : (
             <SignedInPending
               key={location.key}

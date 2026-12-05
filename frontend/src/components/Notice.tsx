@@ -1,8 +1,12 @@
 import type { ReactNode } from 'react'
 
 type Props = {
-  /** info: 알아 두면 좋은 것 (물 안개 면) / error: 진짜 오류 (빨강, 아낀다) */
-  tone: 'info' | 'error'
+  /**
+   * info: 알아 두면 좋은 것 (물 안개 면)
+   * attention: 한 번 더 살펴볼 것 (황동 면). 잘못은 아니지만 확인해 주면 좋은 것 (예: 지난달보다 작아요)
+   * error: 진짜 오류 (빨강, 아낀다)
+   */
+  tone: 'info' | 'attention' | 'error'
   /** 입력칸과 이어 줄 때 쓴다. 화면 읽기 프로그램이 칸을 읽은 뒤 이 상자를 이어서 읽는다 */
   id?: string
   children: ReactNode
@@ -22,6 +26,15 @@ export function Notice({ tone, id, children }: Props) {
       // role="alert": 화면 읽기 프로그램이 오류가 생긴 순간 바로 읽어 준다
       <div id={id} role="alert" className="flex gap-3 rounded-control bg-error-soft px-4 py-3">
         <ErrorMark />
+        <p className="text-ink">{children}</p>
+      </div>
+    )
+  }
+  if (tone === 'attention') {
+    return (
+      <div id={id} className="flex gap-3 rounded-control bg-brass-soft px-4 py-3">
+        {/* 황동 점: 색을 구분하기 어려워도 "점이 있다"로 살펴볼 것임을 안다 */}
+        <span aria-hidden="true" className="mt-[0.55em] size-2.5 shrink-0 rounded-full bg-brass" />
         <p className="text-ink">{children}</p>
       </div>
     )
