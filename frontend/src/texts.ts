@@ -308,6 +308,7 @@ export const texts = {
       proxy: (month: string) => `${month} 값을 대신 적었어요. 입주민 화면에 "관리사무소가 대신 적음"으로 보여요.`,
       edit: (month: string) => `${month} 값을 고쳤어요. 입주민 화면에 "관리사무소가 고침"으로 보여요.`,
       resolve: (month: string) => `${month} 값을 확인 완료로 표시했어요.`,
+      unchanged: (month: string) => `${month} 값이 지금과 같아서 바꾸지 않았어요. 변경 이력에도 남기지 않았어요.`,
     },
     errors: {
       EMPTY: '숫자를 적어 주세요.',

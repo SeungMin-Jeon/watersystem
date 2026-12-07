@@ -41,7 +41,8 @@ export function UnitDetailScreen({ onBack, onSessionExpired }: Props) {
   const [detail, setDetail] = useState<UnitDetail>()
   const [loadError, setLoadError] = useState<'failed' | 'notFound'>()
   const [editing, setEditing] = useState<string>()
-  const [saved, setSaved] = useState<string>()
+  // 저장 알림은 방금 손댄 달의 카드 안에 보인다. 아래쪽 달을 고쳐도 눈앞에서 결과를 확인할 수 있게
+  const [saved, setSaved] = useState<{ month: string; message: string }>()
   const [resolving, setResolving] = useState<string>()
   const [resolveError, setResolveError] = useState<{ month: string; message: string }>()
   const expired = useEffectEvent(onSessionExpired)
@@ -73,7 +74,7 @@ export function UnitDetailScreen({ onBack, onSessionExpired }: Props) {
     setResolving(undefined)
     if (result.ok) {
       setDetail(result.detail)
-      setSaved(t.saved.resolve(monthLabel(month.yearMonth)))
+      setSaved({ month: month.yearMonth, message: t.saved.resolve(monthLabel(month.yearMonth)) })
     } else if (result.failure === 'SESSION_EXPIRED') onSessionExpired()
     else
       setResolveError({
@@ -93,7 +94,8 @@ export function UnitDetailScreen({ onBack, onSessionExpired }: Props) {
 
       <div className="mt-6 flex flex-col gap-4" aria-live="polite">
         {loadError && <Notice tone="error">{loadError === 'notFound' ? t.notFound : t.loadFailed}</Notice>}
-        {saved && <Notice tone="info">{saved}</Notice>}
+        {/* 화면 읽기 프로그램에는 여기서 알린다. 눈으로 보는 알림은 그 달 카드 안에 있다 */}
+        {saved && <p className="sr-only">{saved.message}</p>}
       </div>
 
       {detail && (
@@ -115,7 +117,14 @@ export function UnitDetailScreen({ onBack, onSessionExpired }: Props) {
                         setDetail(next)
                         setEditing(undefined)
                         const label = monthLabel(m.yearMonth)
-                        setSaved(wasProxy ? t.saved.proxy(label) : t.saved.edit(label))
+                        // 같은 값이면 서버가 아무것도 바꾸지 않는다(D-035). "고쳤어요"라고 하면 거짓이 된다
+                        const after = next.months.find((x) => x.yearMonth === m.yearMonth)?.value
+                        const message = wasProxy
+                          ? t.saved.proxy(label)
+                          : after === m.value
+                            ? t.saved.unchanged(label)
+                            : t.saved.edit(label)
+                        setSaved({ month: m.yearMonth, message })
                       }}
                       onSessionExpired={onSessionExpired}
                     />
@@ -134,6 +143,11 @@ export function UnitDetailScreen({ onBack, onSessionExpired }: Props) {
                           onClick={() => resolve(m)}
                         />
                       )}
+                    </div>
+                  )}
+                  {saved?.month === m.yearMonth && (
+                    <div className="mt-2">
+                      <Notice tone="info">{saved.message}</Notice>
                     </div>
                   )}
                   {resolveError?.month === m.yearMonth && (
