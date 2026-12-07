@@ -34,5 +34,5 @@
 1 세팅 → 2 Docker(DB) → 5 Swagger → 8 트랜잭션과 4 테스트(기능마다) → 6 배치 → 2 Docker(배포 구성) → 3 GitHub Actions
 
 ## 진행 체크리스트
-- [x] 1 세팅  - [ ] 2 Docker (개발용 DB 컨테이너 완료, 배포 구성 남음)  - [ ] 3 배포 자동화  - [ ] 4 테스트 (Testcontainers 동작 확인, 업무 규칙 테스트 남음)
+- [x] 1 세팅  - [ ] 2 Docker (개발용 DB 컨테이너 완료, 배포 구성 남음)  - [ ] 3 배포 자동화  - [x] 4 테스트 (Testcontainers로 API 테스트, `@ParameterizedTest` 권한 표, DB 없는 업무 규칙 단위 테스트. D-037)
 - [ ] 5 Swagger  - [ ] 6 배치  - [ ] 8 트랜잭션
