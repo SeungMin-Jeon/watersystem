@@ -181,12 +181,16 @@ function ReadingPage({
     </div>
   )
 
+  // 비밀번호를 바꾸고 막 들어왔을 때 한 번 보이는 안내. 아직 안 낸 집(숫자 적기)에도, 낸 집에도 보인다
+  const flashNotice = flash === 'passwordChanged' && <Notice tone="info">{texts.passwordChange.done}</Notice>
+
   // ── 1. 숫자 적기 ──
   if (step === 'enter' && period) {
     const left = daysUntil(period.deadlineAt)
     return (
       <Screen eyebrow={unitName} title={t.titleEnter} onSubmit={handleSubmit}>
         <p className="mt-3 font-semibold text-water-deep">{t.deadline(monthDay(period.deadlineAt), left)}</p>
+        {flashNotice && <div className="mt-6">{flashNotice}</div>}
         {previous && (
           <div className="mt-8 rounded-card bg-white px-5 py-4">
             <div className="flex items-baseline justify-between gap-4">
@@ -245,7 +249,6 @@ function ReadingPage({
 
   // ── 3. 냈어요 (또는 적을 수 없는 때) ──
   const reading = data.reading
-  const flashNotice = flash === 'passwordChanged' && <Notice tone="info">{texts.passwordChange.done}</Notice>
   if (reading) {
     const title =
       reading.writtenBy === 'AUTO'
