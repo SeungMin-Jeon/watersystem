@@ -1,5 +1,6 @@
 package com.ukil.watersystem.dev;
 
+import com.ukil.watersystem.reading.PenaltyRule;
 import java.sql.Types;
 import java.time.Duration;
 import java.time.LocalTime;
@@ -244,10 +245,10 @@ class DevFakeReadings implements ApplicationRunner {
 
 				String reason = null;
 				if ("PENALTY".equals(source)) {
-					value = lastValue + s.penaltyAmount();
-					if (value >= maxValue) {
-						value -= maxValue; // 계량기처럼 0부터 다시 센다 (D-015)
-						reason = "ROLLOVER";
+					PenaltyRule.Result penalty = PenaltyRule.apply(lastValue, s.penaltyAmount(), s.digits());
+					value = penalty.value();
+					if (penalty.rolledOver()) {
+						reason = "ROLLOVER"; // 계량기처럼 0부터 다시 셌다 (D-015)
 					}
 					at = p.penaltyAt();
 				}
