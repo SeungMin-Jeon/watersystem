@@ -27,6 +27,7 @@
 ## 개발 명령
 - 프론트: `cd frontend && npm run dev` (http://localhost:5173, `/api`는 8080 백엔드로 프록시), `npm run build`, `npm run lint`
 - 백엔드: `cd backend && ./gradlew bootRun` (8080, DB 필요. `dev` 프로필로 떠서 가짜 계정 ga501·na201·da301(비밀번호 변경 필요)·guard1·admin1과 468세대·입주민 계정·1년 치 검침 기록을 만든다. 이미 있으면 건너뛴다. 처음부터 다시 만들려면 `docker compose down -v` 후 다시 켠다. 비밀번호는 `application-dev.properties`), `./gradlew test`, `./gradlew build`. Gradle은 설치 없이 `gradlew`로 실행한다. (Spring Boot 4.2.0, Java 25, 패키지 `com.ukil.watersystem`)
+- 데모 시연(D-038): 루트에서 `scripts/demo.sh start`(가짜 데이터를 오늘 기준으로 새로, `--keep`이면 이어서) / `scripts/demo.sh stop`. 구성은 `compose.demo.yml`(db·app·web, 프로젝트 `watersystem-demo`, http://localhost:8088), 서버는 `demo` 프로필, 비밀번호는 저장소에 없는 `.env.demo`. 휴대폰용 주소는 `cloudflared` 빠른 터널(`brew install cloudflared qrencode`). CI는 `.github/workflows/ci.yml`.
 - DB: 루트에서 `docker compose up -d` (PostgreSQL 17, 127.0.0.1:5432), 중지는 `docker compose down`, 데이터까지 지우려면 `-v`. 접속 정보는 환경 변수 `DB_URL`/`DB_USER`/`DB_PASSWORD`로 바꿀 수 있고 기본값은 개발용이다. 테이블은 `backend/src/main/resources/db/migration/`의 Flyway SQL로만 만든다.
 - Docker 명령을 쓰려면 Docker Desktop 앱을 먼저 실행해 둔다.
 - 관찰된 문제(2026-11-26): 이미지를 내려받을 때 `docker-credential-desktop get`이 멈춰 pull이 끝나지 않았다. 원인은 확인하지 못했다(Docker Desktop의 로그인·약관 창 등 사용자 확인 대기 가능성). 공개 이미지는 `{}`만 든 빈 설정 폴더를 `DOCKER_CONFIG`로 지정해 받았다. 이 환경에서 Testcontainers 테스트는 같은 `DOCKER_CONFIG`와 `DOCKER_HOST=unix:///Users/yul/.docker/run/docker.sock`, `TESTCONTAINERS_RYUK_DISABLED=true`로 통과했다.
