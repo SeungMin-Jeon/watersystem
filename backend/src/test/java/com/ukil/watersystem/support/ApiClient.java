@@ -43,6 +43,28 @@ public final class ApiClient {
 		return client;
 	}
 
+	/** 로그인하지 않은 사람: CSRF 쿠키만 받아 둔다 (CSRF 때문이 아니라 로그인이 없어서 막히는지 보려고) */
+	public static ApiClient anonymous(MockMvc mvc) throws Exception {
+		ApiClient client = new ApiClient(mvc);
+		client.csrf = mvc.perform(MockMvcRequestBuilders.get("/api/auth/csrf")).andReturn().getResponse().getCookie("XSRF-TOKEN");
+		return client;
+	}
+
+	/** 방법(GET·PUT·POST)을 글자로 받아 부른다. 권한 표 테스트용 */
+	public ResultActions call(String method, String path, String json) throws Exception {
+		return switch (method) {
+			case "GET" -> get(path);
+			case "PUT" -> put(path, json);
+			case "POST" -> post(path, json);
+			default -> throw new IllegalArgumentException(method);
+		};
+	}
+
+	/** 세션 쿠키만 붙이고 CSRF 값은 빼고 보낸다. CSRF 막기 확인용 */
+	public ResultActions callWithoutCsrf(String method, String path) throws Exception {
+		return mvc.perform(MockMvcRequestBuilders.request(org.springframework.http.HttpMethod.valueOf(method), path).cookie(session));
+	}
+
 	public ResultActions get(String path) throws Exception {
 		return mvc.perform(with(MockMvcRequestBuilders.get(path)));
 	}
@@ -60,7 +82,10 @@ public final class ApiClient {
 	}
 
 	private MockHttpServletRequestBuilder with(MockHttpServletRequestBuilder request) {
-		return request.cookie(session, csrf).header("X-XSRF-TOKEN", csrf.getValue());
+		if (session != null) {
+			request.cookie(session);
+		}
+		return request.cookie(csrf).header("X-XSRF-TOKEN", csrf.getValue());
 	}
 
 	private static Cookie last(MvcResult result, String name) {

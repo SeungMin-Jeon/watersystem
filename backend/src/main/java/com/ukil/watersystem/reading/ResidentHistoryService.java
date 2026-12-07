@@ -58,10 +58,12 @@ public class ResidentHistoryService {
 		MeterSettings settings = store.settings();
 		LocalDate thisMonth = YearMonth.now(clock.withZone(TimeConfig.ZONE)).atDay(1);
 		int thisYear = thisMonth.getYear();
-		Integer first = jdbc.sql("SELECT min(extract(year FROM year_month))::int FROM reading_period")
+		// 회차가 하나도 없으면(운영 첫날) min 이 비므로 올해로 채운다
+		int first = jdbc.sql("SELECT coalesce(min(extract(year FROM year_month))::int, :thisYear) FROM reading_period")
+			.param("thisYear", thisYear)
 			.query(Integer.class)
 			.single();
-		int firstYear = first == null ? thisYear : Math.min(first, thisYear);
+		int firstYear = Math.min(first, thisYear);
 		int shown = year == null ? thisYear : Math.max(firstYear, Math.min(year, thisYear));
 
 		// LAG: 같은 세대의 기록을 달 순서로 늘어놓고 바로 앞 기록의 값을 옆에 붙인다

@@ -97,6 +97,19 @@ class ResidentHistoryApiTests {
 		client.get(PATH + "?year=1990").andExpect(jsonPath("$.year").value(2024));
 	}
 
+	@Test
+	@DisplayName("회차가 하나도 없는 운영 첫날에도 오류 없이 빈 올해 기록을 보여 준다 (테스트 단계에서 찾은 문제)")
+	void noPeriodsYet() throws Exception {
+		jdbc.sql("DELETE FROM meter_reading").update();
+		jdbc.sql("DELETE FROM reading_period").update();
+		int thisYear = java.time.Year.now(com.ukil.watersystem.config.TimeConfig.ZONE).getValue();
+		resident().get(PATH)
+			.andExpect(status().isOk())
+			.andExpect(jsonPath("$.year").value(thisYear))
+			.andExpect(jsonPath("$.firstYear").value(thisYear))
+			.andExpect(jsonPath("$.months.length()").value(0));
+	}
+
 	private long period(int year, int month) {
 		LocalDate ym = LocalDate.of(year, month, 1);
 		return data.period(ym, ym.atStartOfDay().toInstant(ZoneOffset.UTC),
