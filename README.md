@@ -67,7 +67,7 @@
 - [x] P7 세대 상세: 대신 적기, 고치기 (관리자)
 - [x] P8 계정 관리 (관리자)
 - [x] 테스트: 역할을 오가며 직접 써 보기, 규칙·권한 자동 시험 ([점검 기록](docs/test-report.md))
-- [ ] 데모 배포
+- [ ] 데모 배포: 노트북에서 켜고 시연할 때만 임시 https 주소 ([데모 시연하기](#데모-시연하기))
 
 운영 단계
 - [ ] 엑셀 일괄 등록, 설정, 회차 관리, 변경 이력 조회
@@ -102,6 +102,9 @@ watersystem/
 │       ├── java/com/ukil/watersystem/
 │       └── resources/db/migration/   DB 테이블 (Flyway SQL)
 ├── docs/                  기획·설계 문서
+├── scripts/demo.sh        데모 시연 켜기·끄기
+├── compose.demo.yml       데모 시연용 구성 (DB + 서버 + 화면)
+├── .github/workflows/     자동 빌드·테스트 (GitHub Actions)
 └── docker-compose.yml     개발용 DB
 ```
 
@@ -167,6 +170,38 @@ cd backend && ./gradlew test
 ```
 
 서버 테스트는 Testcontainers가 PostgreSQL을 직접 띄우므로 Docker가 켜져 있어야 해요.
+
+GitHub에 올리면 [GitHub Actions](.github/workflows/ci.yml)가 같은 검사(서버 테스트, 화면 빌드·lint, 데모 이미지 빌드)를 자동으로 돌려요.
+
+## 데모 시연하기
+
+관리사무소에 보여 줄 때는 노트북 한 대로 데모를 켜고, 직원 휴대폰으로 바로 들어오게 해요 (D-038).
+개발용과 따로 도는 DB·서버·화면 세 상자를 Docker로 띄우고, [Cloudflare 빠른 터널](https://developers.cloudflare.com/cloudflare-one/connections/connect-networks/do-more-with-tunnels/trycloudflare/)이 가입 없이 `https://…trycloudflare.com` 임시 주소를 열어 줘요.
+
+필요한 것: Docker Desktop(켜 둔 상태), 그리고 임시 주소·QR 코드용 프로그램 두 개.
+
+```bash
+brew install cloudflared qrencode
+```
+
+**켜기** (시연 시작 전에. 처음에는 이미지를 만드느라 몇 분 걸려요)
+
+```bash
+scripts/demo.sh start
+```
+
+- 가짜 데이터를 **오늘 날짜 기준으로 새로** 만들어요. 그래야 "이번 달"에 낸 집과 안 낸 집이 섞여 보여요. 지난번 데이터로 켜려면 `scripts/demo.sh start --keep`.
+- 다 켜지면 휴대폰용 주소와 QR 코드가 나와요. 주소는 켤 때마다 바뀌어요. 와이파이가 달라도 들어올 수 있어요.
+- 데모 계정은 개발용과 같은 아이디(`ga501`, `guard1`, `admin1` …)예요. 비밀번호는 처음 켤 때 만들어지는 `.env.demo` 파일의 `DEMO_PASSWORD`예요. 이 파일은 저장소에 올라가지 않아요.
+- 노트북에서는 http://localhost:8088 로도 볼 수 있어요.
+
+**끄기**: 켠 창에서 Ctrl+C를 누르면 휴대폰용 주소가 닫혀요. 데모까지 끄려면 아래를 실행해요.
+
+```bash
+scripts/demo.sh stop
+```
+
+이미지를 받다가 멈추면(`docker-credential-desktop`이 응답하지 않는 경우) Docker Desktop 창에 로그인·약관 확인 창이 떠 있는지 봐 주세요.
 
 ## 문서
 

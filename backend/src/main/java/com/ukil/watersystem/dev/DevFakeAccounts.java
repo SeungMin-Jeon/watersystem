@@ -18,7 +18,7 @@ import org.springframework.transaction.annotation.Transactional;
  * 실제 입주민 정보가 아닌 가짜 데이터다.
  */
 @Component
-@Profile("dev")
+@Profile({ "dev", "demo" })
 @Order(1) // 468세대 가짜 데이터(DevFakeData)보다 먼저: 시험용 계정의 설정(da301 비밀번호 변경 필요)이 먼저 자리 잡게
 class DevFakeAccounts implements ApplicationRunner {
 

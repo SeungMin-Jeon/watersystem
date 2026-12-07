@@ -1,0 +1,103 @@
+#!/usr/bin/env bash
+# 데모 시연 (D-038). 노트북에서 데모를 켜고, 휴대폰으로 들어올 임시 https 주소를 연다.
+#
+#   scripts/demo.sh start          가짜 데이터를 오늘 기준으로 새로 만들어 켠다 (보통 이것)
+#   scripts/demo.sh start --keep   지난번 데이터를 그대로 두고 켠다
+#   scripts/demo.sh stop           데모를 끈다
+#
+# 필요한 것: Docker Desktop(켜 둔 상태), cloudflared(임시 주소), qrencode(QR 코드, 없어도 됨)
+#   brew install cloudflared qrencode
+set -euo pipefail
+cd "$(dirname "$0")/.."
+
+ENV_FILE=.env.demo
+LOG_DIR=.demo
+COMPOSE=(docker compose -f compose.demo.yml --env-file "$ENV_FILE")
+
+say() { printf '\n\033[1m%s\033[0m\n' "$*"; }
+
+# 처음 켤 때 데모 비밀번호와 DB 비밀번호를 무작위로 만들어 .env.demo 에 둔다 (저장소에는 올라가지 않는다)
+make_env() {
+  [ -f "$ENV_FILE" ] && return
+  local digits db
+  # head 가 다 읽고 닫으면 tr 이 SIGPIPE 로 끝나므로(pipefail) 실패로 보지 않는다
+  digits=$(LC_ALL=C tr -dc '0-9' </dev/urandom | head -c 4 || true)
+  db=$(LC_ALL=C tr -dc 'a-zA-Z0-9' </dev/urandom | head -c 24 || true)
+  cat >"$ENV_FILE" <<ENV
+# scripts/demo.sh 가 만든 데모 값. 저장소에 올리지 않는다 (.env.demo.example 참고)
+DEMO_PASSWORD=water${digits}
+DEMO_DB_PASSWORD=${db}
+DEMO_PORT=8088
+ENV
+  say "데모 비밀번호를 새로 만들었어요. $ENV_FILE 파일의 DEMO_PASSWORD 값이에요."
+}
+
+port() { grep -E '^DEMO_PORT=' "$ENV_FILE" | cut -d= -f2 || true; }
+
+start() {
+  if ! docker info >/dev/null 2>&1; then
+    echo "Docker 가 꺼져 있어요. Docker Desktop 을 먼저 켜 주세요."; exit 1
+  fi
+  make_env
+  local p; p=$(port); p=${p:-8088}
+
+  if [ "${1:-}" != "--keep" ]; then
+    say "지난 데모 데이터를 지우고 오늘 기준으로 새로 만들어요."
+    "${COMPOSE[@]}" down -v --remove-orphans >/dev/null 2>&1 || true
+  fi
+  say "데모를 켜고 있어요. 처음에는 이미지를 만드느라 몇 분 걸려요."
+  "${COMPOSE[@]}" up -d --build
+
+  say "서버가 준비되기를 기다려요…"
+  if ! curl -fs --retry 60 --retry-connrefused --retry-all-errors --retry-delay 2 -o /dev/null "http://localhost:$p/api/public/apartment"; then
+    echo "서버가 켜지지 않았어요. 기록 보기: docker compose -f compose.demo.yml logs app"; exit 1
+  fi
+  say "이 노트북에서: http://localhost:$p"
+
+  if ! command -v cloudflared >/dev/null; then
+    echo "휴대폰용 주소를 열려면 cloudflared 가 필요해요: brew install cloudflared"
+    echo "설치한 뒤 scripts/demo.sh start --keep 으로 다시 켜면 돼요."
+    exit 0
+  fi
+
+  mkdir -p "$LOG_DIR"
+  : >"$LOG_DIR/tunnel.log"
+  cloudflared tunnel --no-autoupdate --url "http://localhost:$p" >"$LOG_DIR/tunnel.log" 2>&1 &
+  local tunnel=$!
+  trap 'kill $tunnel 2>/dev/null; say "휴대폰용 주소를 닫았어요. 데모를 완전히 끄려면: scripts/demo.sh stop"' EXIT INT TERM
+
+  local url=""
+  for _ in $(seq 1 30); do
+    url=$(grep -oE 'https://[a-z0-9-]+\.trycloudflare\.com' "$LOG_DIR/tunnel.log" | head -1 || true)
+    [ -n "$url" ] && break
+    sleep 1
+  done
+  if [ -z "$url" ]; then
+    echo "임시 주소를 받지 못했어요. 기록: $LOG_DIR/tunnel.log"; exit 1
+  fi
+
+  say "휴대폰에서 이 주소로 들어오세요 (이 창을 닫으면 주소도 사라져요)"
+  echo "  $url"
+  if command -v qrencode >/dev/null; then
+    echo; qrencode -t ANSIUTF8 -m 2 "$url"
+  else
+    echo "  (QR 코드를 보려면: brew install qrencode)"
+  fi
+  echo
+  echo "  데모 계정: 입주민 가동 501호(ga501), 경비원 guard1, 관리자 admin1"
+  echo "  비밀번호: $ENV_FILE 의 DEMO_PASSWORD"
+  echo
+  echo "  끝내려면 Ctrl+C"
+  wait "$tunnel"
+}
+
+stop() {
+  "${COMPOSE[@]}" down
+  say "데모를 껐어요. 데이터는 남아 있어요(다음에 start --keep 으로 이어서 켤 수 있어요)."
+}
+
+case "${1:-}" in
+  start) shift; start "$@" ;;
+  stop) [ -f "$ENV_FILE" ] || { echo "켜진 데모가 없어요."; exit 0; }; stop ;;
+  *) sed -n '2,10p' "$0" | sed 's/^# \{0,1\}//'; exit 1 ;;
+esac

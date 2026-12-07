@@ -1,0 +1,46 @@
+# 데모 시연용 구성 (D-038). 개발용 docker-compose.yml(DB만)과 따로 돈다.
+# 직접 쓰기보다 scripts/demo.sh 를 쓴다. 값은 .env.demo 에서 읽는다 (.env.demo.example 참고).
+name: watersystem-demo
+
+services:
+  db:
+    image: postgres:17
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: watersystem
+      POSTGRES_USER: watersystem
+      POSTGRES_PASSWORD: ${DEMO_DB_PASSWORD:?.env.demo 에 DEMO_DB_PASSWORD 가 필요해요}
+      TZ: Asia/Seoul
+    # 바깥에 포트를 열지 않는다. 같은 구성 안의 서버만 들어온다
+    volumes:
+      - demo-pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U watersystem -d watersystem"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+  app:
+    build: ./backend
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      SPRING_PROFILES_ACTIVE: demo
+      DB_URL: jdbc:postgresql://db:5432/watersystem
+      DB_USER: watersystem
+      DB_PASSWORD: ${DEMO_DB_PASSWORD}
+      DEMO_PASSWORD: ${DEMO_PASSWORD:?.env.demo 에 DEMO_PASSWORD 가 필요해요}
+
+  web:
+    build: ./frontend
+    restart: unless-stopped
+    depends_on:
+      - app
+    ports:
+      # 이 노트북(127.0.0.1)에서만 열린다. 휴대폰은 Cloudflare 터널(https)로 들어온다
+      - "127.0.0.1:${DEMO_PORT:-8088}:80"
+
+volumes:
+  demo-pgdata:

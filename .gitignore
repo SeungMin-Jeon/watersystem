@@ -5,6 +5,7 @@
 .env
 .env.*
 !.env.example
+!.env.demo.example
 
 # 편집기
 .idea/
@@ -12,3 +13,6 @@
 
 # 로그
 *.log
+
+# 데모 시연 기록 (scripts/demo.sh)
+.demo/

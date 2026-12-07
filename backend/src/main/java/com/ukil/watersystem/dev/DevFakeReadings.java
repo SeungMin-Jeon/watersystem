@@ -40,7 +40,7 @@ import org.springframework.transaction.annotation.Transactional;
  * 실제 입주민 정보가 아닌 가짜 데이터다.
  */
 @Component
-@Profile("dev")
+@Profile({ "dev", "demo" })
 @Order(3)
 class DevFakeReadings implements ApplicationRunner {
 
