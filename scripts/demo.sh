@@ -60,20 +60,26 @@ start() {
     exit 0
   fi
 
+  # 다른 창에서 이미 주소를 열어 두었으면 하나만 쓴다 (둘이면 어느 주소가 이 창 것인지 헷갈린다)
+  if pgrep -f "cloudflared tunnel --no-autoupdate --url http://localhost:$p" >/dev/null; then
+    echo "다른 창에서 휴대폰용 주소가 이미 열려 있어요. 그 창에서 Ctrl+C 로 닫은 뒤 다시 실행해 주세요."
+    exit 1
+  fi
   mkdir -p "$LOG_DIR"
-  : >"$LOG_DIR/tunnel.log"
-  cloudflared tunnel --no-autoupdate --url "http://localhost:$p" >"$LOG_DIR/tunnel.log" 2>&1 &
+  # 켤 때마다 새 기록 파일: 지난번 주소를 잘못 읽지 않게 한다
+  local log="$LOG_DIR/tunnel-$(date +%Y%m%d-%H%M%S).log"
+  cloudflared tunnel --no-autoupdate --url "http://localhost:$p" >"$log" 2>&1 &
   local tunnel=$!
   trap 'kill $tunnel 2>/dev/null; say "휴대폰용 주소를 닫았어요. 데모를 완전히 끄려면: scripts/demo.sh stop"' EXIT INT TERM
 
   local url=""
   for _ in $(seq 1 30); do
-    url=$(grep -oE 'https://[a-z0-9-]+\.trycloudflare\.com' "$LOG_DIR/tunnel.log" | head -1 || true)
+    url=$(grep -oE 'https://[a-z0-9-]+\.trycloudflare\.com' "$log" | head -1 || true)
     [ -n "$url" ] && break
     sleep 1
   done
   if [ -z "$url" ]; then
-    echo "임시 주소를 받지 못했어요. 기록: $LOG_DIR/tunnel.log"; exit 1
+    echo "임시 주소를 받지 못했어요. 기록: $log"; exit 1
   fi
 
   say "휴대폰에서 이 주소로 들어오세요 (이 창을 닫으면 주소도 사라져요)"
