@@ -66,20 +66,38 @@ start() {
     exit 1
   fi
   mkdir -p "$LOG_DIR"
-  # 켤 때마다 새 기록 파일: 지난번 주소를 잘못 읽지 않게 한다
-  local log="$LOG_DIR/tunnel-$(date +%Y%m%d-%H%M%S).log"
-  cloudflared tunnel --no-autoupdate --url "http://localhost:$p" >"$log" 2>&1 &
-  local tunnel=$!
-  trap 'kill $tunnel 2>/dev/null; say "휴대폰용 주소를 닫았어요. 데모를 완전히 끄려면: scripts/demo.sh stop"' EXIT INT TERM
+  TUNNEL_PID=""
+  trap 'kill $TUNNEL_PID 2>/dev/null; say "휴대폰용 주소를 닫았어요. 데모를 완전히 끄려면: scripts/demo.sh stop"' EXIT INT TERM
 
-  local url=""
-  for _ in $(seq 1 30); do
-    url=$(grep -oE 'https://[a-z0-9-]+\.trycloudflare\.com' "$log" | head -1 || true)
+  # 가입 없는 빠른 터널은 짧은 시간에 여러 번 열면 Cloudflare 가 잠깐 막는다(429).
+  # 시연 중에 당황하지 않게, 막히면 조금씩 더 기다렸다가 다시 시도한다 (최대 5번, 약 5분)
+  local url="" log=""
+  for attempt in 1 2 3 4 5; do
+    # 시도마다 새 기록 파일: 지난번 주소를 잘못 읽지 않게 한다
+    log="$LOG_DIR/tunnel-$(date +%Y%m%d-%H%M%S).log"
+    cloudflared tunnel --no-autoupdate --url "http://localhost:$p" >"$log" 2>&1 &
+    TUNNEL_PID=$!
+    for _ in $(seq 1 30); do
+      url=$(grep -oE 'https://[a-z0-9-]+\.trycloudflare\.com' "$log" | head -1 || true)
+      [ -n "$url" ] && break
+      kill -0 "$TUNNEL_PID" 2>/dev/null || break # 터널 프로그램이 끝났으면(거절 등) 더 기다리지 않는다
+      sleep 1
+    done
     [ -n "$url" ] && break
-    sleep 1
+    kill "$TUNNEL_PID" 2>/dev/null || true
+    [ "$attempt" = 5 ] && break
+    local wait=$((attempt * 30))
+    if grep -q '429' "$log"; then
+      echo "Cloudflare 가 임시 주소를 잠깐 막았어요(짧은 시간에 여러 번 열어서). ${wait}초 뒤에 다시 해 볼게요… ($attempt/5)"
+    else
+      echo "임시 주소를 받지 못했어요. ${wait}초 뒤에 다시 해 볼게요… ($attempt/5)"
+    fi
+    sleep "$wait"
   done
   if [ -z "$url" ]; then
-    echo "임시 주소를 받지 못했어요. 기록: $log"; exit 1
+    echo "임시 주소를 받지 못했어요. 잠시 뒤 scripts/demo.sh start --keep 으로 다시 해 주세요. 기록: $log"
+    echo "그동안 이 노트북에서는 http://localhost:$p 로 볼 수 있어요."
+    exit 1
   fi
 
   say "휴대폰에서 이 주소로 들어오세요 (이 창을 닫으면 주소도 사라져요)"
@@ -94,7 +112,7 @@ start() {
   echo "  비밀번호: $ENV_FILE 의 DEMO_PASSWORD"
   echo
   echo "  끝내려면 Ctrl+C"
-  wait "$tunnel"
+  wait "$TUNNEL_PID"
 }
 
 stop() {
