@@ -111,6 +111,8 @@ export const texts = {
     previousReason: '잘못 읽었는지 바로 견줘 볼 수 있게 함께 보여 드려요.',
     meterLabel: (digits: number) => `계량기 숫자 ${digits}자리`,
     meterHint: '숫자창을 누르면 숫자 자판이 나와요. 앞자리가 0이면 0도 적어 주세요.',
+    // 적는 날 전·기한 지남: 숫자창은 남기고 흐리게 (D-040). 화면 읽기 프로그램이 읽는 이름
+    meterLocked: (digits: number) => `계량기 숫자 ${digits}자리, 지금은 적을 수 없어요`,
     submitEnter: '다 적었어요',
     errors: {
       incomplete: (digits: number) => `${digits}칸을 모두 채워 주세요.`,

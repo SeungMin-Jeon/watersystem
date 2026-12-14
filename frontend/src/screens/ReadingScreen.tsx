@@ -12,7 +12,7 @@ import { PrimaryButton } from '../components/PrimaryButton'
 import { Screen } from '../components/Screen'
 import { SecondaryButton } from '../components/SecondaryButton'
 import { TextButton } from '../components/TextButton'
-import { dateTime, daysUntil, meterDigits, monthDay, monthDayOfDate, monthLabel } from '../format'
+import { dateTime, daysUntil, isPastDate, meterDigits, monthDay, monthDayOfDate, monthLabel } from '../format'
 import { texts } from '../texts'
 import { useFlash } from '../useFlash'
 import { useLogout } from '../useLogout'
@@ -191,15 +191,7 @@ function ReadingPage({
       <Screen eyebrow={unitName} title={t.titleEnter} onSubmit={handleSubmit}>
         <p className="mt-3 font-semibold text-water-deep">{t.deadline(monthDay(period.deadlineAt), left)}</p>
         {flashNotice && <div className="mt-6">{flashNotice}</div>}
-        {previous && (
-          <div className="mt-8 rounded-card bg-white px-5 py-4">
-            <div className="flex items-baseline justify-between gap-4">
-              <span className="text-ink-soft">{t.previousLabel(monthLabel(previous.yearMonth))}</span>
-              <span className="text-lead font-semibold">{meterDigits(previous.value, size)}</span>
-            </div>
-            <p className="mt-1 text-ink-soft">{t.previousReason}</p>
-          </div>
-        )}
+        {previous && <PreviousCard previous={previous} size={size} showReason />}
         <div className="mt-8 flex flex-col gap-3">
           <MeterWindow
             digits={size}
@@ -286,11 +278,20 @@ function ReadingPage({
   if (period?.phase === 'CLOSED') {
     return (
       <Screen eyebrow={unitName} title={t.titleMissed} onSubmit={handleSubmit}>
-        <div className="mt-8 flex flex-col gap-4">
-          {flashNotice}
-          {notice && <Notice tone="info">{notice}</Notice>}
+        {(flashNotice || notice) && (
+          <div className="mt-6 flex flex-col gap-4">
+            {flashNotice}
+            {notice && <Notice tone="info">{notice}</Notice>}
+          </div>
+        )}
+        {previous && <PreviousCard previous={previous} size={size} />}
+        <div className="mt-8">
+          <MeterWindow digits={size} value="" label={t.meterLocked(size)} locked />
+        </div>
+        <div className="mt-6 flex flex-col gap-4">
           <Notice tone="attention">{t.missed(monthDay(period.deadlineAt))}</Notice>
-          {period.penaltyDate && period.penaltyAmount !== null && (
+          {/* 자동 부과 안내는 그날이 오기 전에만. 지난 날짜로 "적혀요"라고 하면 틀린 말이 된다 */}
+          {period.penaltyDate && period.penaltyAmount !== null && !isPastDate(period.penaltyDate) && (
             <Notice tone="info">{t.penaltyNotice(monthDayOfDate(period.penaltyDate), period.penaltyAmount)}</Notice>
           )}
         </div>
@@ -301,13 +302,44 @@ function ReadingPage({
 
   return (
     <Screen eyebrow={unitName} title={t.titleBeforeOpen} onSubmit={handleSubmit}>
-      <div className="mt-8 flex flex-col gap-4">
-        {flashNotice}
-        {notice && <Notice tone="info">{notice}</Notice>}
+      {(flashNotice || notice) && (
+        <div className="mt-6 flex flex-col gap-4">
+          {flashNotice}
+          {notice && <Notice tone="info">{notice}</Notice>}
+        </div>
+      )}
+      {previous && <PreviousCard previous={previous} size={size} />}
+      <div className="mt-8">
+        <MeterWindow digits={size} value="" label={t.meterLocked(size)} locked />
+      </div>
+      <div className="mt-6 flex flex-col gap-4">
         <Notice tone="info">{period ? t.opensOn(monthDay(period.opensAt)) : t.noPeriod}</Notice>
       </div>
       {footer}
     </Screen>
+  )
+}
+
+/**
+ * 지난달에 적은 숫자. 적을 때는 잘못 읽었는지 견줘 보게(까닭과 함께), 적을 수 없을 때는 관리사무소에 말할 때 참고하게 보여 준다
+ */
+function PreviousCard({
+  previous,
+  size,
+  showReason = false,
+}: {
+  previous: { yearMonth: string; value: number }
+  size: number
+  showReason?: boolean
+}) {
+  return (
+    <div className="mt-8 rounded-card bg-white px-5 py-4">
+      <div className="flex items-baseline justify-between gap-4">
+        <span className="text-ink-soft">{t.previousLabel(monthLabel(previous.yearMonth))}</span>
+        <span className="text-lead font-semibold">{meterDigits(previous.value, size)}</span>
+      </div>
+      {showReason && <p className="mt-1 text-ink-soft">{t.previousReason}</p>}
+    </div>
   )
 }
 

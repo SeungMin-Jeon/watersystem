@@ -36,6 +36,12 @@ export function daysUntil(iso: string, today = new Date()): number {
   return Math.round((b - a) / 86_400_000)
 }
 
+/** 날짜만 있는 값(2026-12-13)이 오늘보다 앞이면 true. 그날 당일은 아직 지나지 않은 것으로 본다 */
+export function isPastDate(date: string, today = new Date()): boolean {
+  const [y, m, d] = date.split('-').map(Number)
+  return Date.UTC(y, m - 1, d) < Date.UTC(today.getFullYear(), today.getMonth(), today.getDate())
+}
+
 /** 계량기 숫자창 모양으로 앞을 0으로 채운다: 123 → 0123 */
 export function meterDigits(value: number, digits: number): string {
   return String(value).padStart(digits, '0')

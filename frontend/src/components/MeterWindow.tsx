@@ -18,6 +18,11 @@ type Props = {
   inputRef?: Ref<HTMLInputElement>
   /** 칸 아래에 천·백·십·일 자리 이름을 보여 줄지 */
   showPlaces?: boolean
+  /**
+   * 지금은 적을 수 없는 숫자창 (적는 날 전, 기한 지남). 없애지 않고 흐리게 보여 준다.
+   * 매달 같은 자리에 같은 모양이 있어야 "고장 났나?" 하지 않고, 이번 달 칸이 비어 있다는 사실도 그대로 보인다 (D-040)
+   */
+  locked?: boolean
 }
 
 /**
@@ -29,14 +34,25 @@ type Props = {
  * - 숫자를 누르면 그 칸에서 아래에서 위로 굴러 올라온다 (0.2초, "동작 줄이기"를 켜면 움직이지 않음).
  * - 다음에 적을 칸 아래에 물빛 막대가 깜빡여 "여기 차례"를 알려 준다.
  */
-export function MeterWindow({ digits, value, onChange, label, describedBy, invalid, inputRef, showPlaces = true }: Props) {
+export function MeterWindow({
+  digits,
+  value,
+  onChange,
+  label,
+  describedBy,
+  invalid,
+  inputRef,
+  showPlaces = true,
+  locked = false,
+}: Props) {
   const id = useId()
   const editable = onChange !== undefined
   const cells = Array.from({ length: digits }, (_, i) => value[i] ?? '')
   const nextIndex = value.length < digits ? value.length : -1
 
   return (
-    <div className="flex flex-col gap-2">
+    // 잠겼으면 흐리게: 누를 수 없다는 것이 보이되 모양은 그대로 (바로 아래에 까닭을 적는다)
+    <div className={['flex flex-col gap-2', locked ? 'opacity-45' : ''].join(' ')}>
       <div
         className={[
           'relative flex gap-2 rounded-card bg-ink p-3',
