@@ -99,6 +99,10 @@ class DevFakeDataTests {
 			return; // 그달 부과일 뒤에 처음 만든 DB 라면 이번 회차도 다 찬 상태다
 		}
 
+		// 언제 켜도 오늘 적을 수 있다 (D-041)
+		assertThat(jdbc.sql("SELECT deadline_at >= now() FROM reading_period WHERE id = :id")
+			.param("id", currentPeriodId).query(Boolean.class).single()).isTrue();
+
 		long submitted = countIn(currentPeriodId, "");
 		assertThat(submitted).isBetween(150L, 400L);
 		assertThat(countIn(currentPeriodId, "AND r.source = 'PENALTY'")).isZero();

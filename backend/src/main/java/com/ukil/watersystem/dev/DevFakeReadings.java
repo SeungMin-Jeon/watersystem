@@ -3,6 +3,7 @@ package com.ukil.watersystem.dev;
 import com.ukil.watersystem.reading.PenaltyRule;
 import java.sql.Types;
 import java.time.Duration;
+import java.time.LocalDate;
 import java.time.LocalTime;
 import java.time.OffsetDateTime;
 import java.time.YearMonth;
@@ -57,6 +58,12 @@ class DevFakeReadings implements ApplicationRunner {
 	static final int FAKE_PENALTY_AFTER_DAYS = 3;
 	static final int FAKE_PENALTY_AMOUNT = 30;
 
+	/**
+	 * 시연은 아무 날에나 한다 (D-041). 이번 달 기한이 이미 지났으면 이번 달만 기한을 "오늘 + 며칠"로 늦춰,
+	 * 언제 켜도 입주민이 숫자를 적는 장면(D-014)을 보여 줄 수 있게 한다. 지난달들과 설정 값(기한 10일)은 그대로다.
+	 */
+	static final int DEMO_DAYS_LEFT = 3;
+
 	/** 이번 달(부과 전) 동별 제출률. 동마다 차이가 나야 "어느 동부터 돌지"가 보인다. 전체 약 58% */
 	static final Map<String, Double> CURRENT_SUBMIT_RATE = Map.of(
 			"가", 0.85, "나", 0.70, "다", 0.65, "라", 0.55, "마", 0.45, "바", 0.35);
@@ -87,14 +94,16 @@ class DevFakeReadings implements ApplicationRunner {
 	public void run(ApplicationArguments args) {
 		fillEmptySettings();
 
+		Settings settings = loadSettings();
+		ZonedDateTime now = ZonedDateTime.now(ZONE);
+
 		Integer existing = jdbc.queryForObject("SELECT count(*) FROM reading_period", Integer.class);
 		if (existing != null && existing > 0) {
 			log.info("가짜 검침 기록: 회차가 이미 {}개 있어 건너뜀", existing);
+			keepCurrentPeriodOpen(settings, now); // 이어서 켤 때(--keep)도 오늘 적을 수 있게
 			return;
 		}
 
-		Settings settings = loadSettings();
-		ZonedDateTime now = ZonedDateTime.now(ZONE);
 		List<Period> periods = createPeriods(settings, now);
 		List<UnitRow> units = jdbc.query("""
 				SELECT u.id, u.building_name, u.unit_no, a.id AS account_id, a.login_id
@@ -162,11 +171,10 @@ class DevFakeReadings implements ApplicationRunner {
 		for (int back = HISTORY_MONTHS; back >= 0; back--) {
 			YearMonth ym = current.minusMonths(back);
 			OffsetDateTime opensAt = ym.atDay(s.openDay()).atStartOfDay(ZONE).toOffsetDateTime();
-			// "10일까지" = 10일 23:59:59 까지
-			OffsetDateTime deadlineAt = ym.atDay(s.deadlineDay()).atTime(LocalTime.of(23, 59, 59))
-				.atZone(ZONE).toOffsetDateTime();
-			OffsetDateTime penaltyAt = ym.atDay(s.deadlineDay()).plusDays(s.penaltyAfterDays())
-				.atTime(3, 0).atZone(ZONE).toOffsetDateTime();
+			LocalDate deadline = demoDeadline(ym, s.deadlineDay(), now.toLocalDate());
+			OffsetDateTime deadlineAt = endOfDay(deadline);
+			OffsetDateTime penaltyAt = deadline.plusDays(s.penaltyAfterDays()).atTime(3, 0).atZone(ZONE)
+				.toOffsetDateTime();
 			boolean baseline = back == HISTORY_MONTHS;
 			boolean closed = !baseline && now.toOffsetDateTime().isAfter(penaltyAt);
 			Long id = jdbc.queryForObject("""
@@ -176,6 +184,40 @@ class DevFakeReadings implements ApplicationRunner {
 			periods.add(new Period(id, ym, opensAt, deadlineAt, penaltyAt, baseline, closed));
 		}
 		return periods;
+	}
+
+	/**
+	 * 그달 기한 날짜. 지난달들은 설정대로(10일), 이번 달은 기한이 이미 지났으면 오늘 + {@link #DEMO_DAYS_LEFT}일
+	 * (그달 마지막 날을 넘지 않음)로 늦춘다.
+	 */
+	static LocalDate demoDeadline(YearMonth ym, int deadlineDay, LocalDate today) {
+		LocalDate regular = ym.atDay(deadlineDay);
+		if (!YearMonth.from(today).equals(ym) || !today.isAfter(regular)) {
+			return regular;
+		}
+		LocalDate later = today.plusDays(DEMO_DAYS_LEFT);
+		return later.isAfter(ym.atEndOfMonth()) ? ym.atEndOfMonth() : later;
+	}
+
+	/** "10일까지" = 10일 23:59:59 까지 */
+	private static OffsetDateTime endOfDay(LocalDate date) {
+		return date.atTime(LocalTime.of(23, 59, 59)).atZone(ZONE).toOffsetDateTime();
+	}
+
+	/**
+	 * 이미 만든 가짜 기록을 이어 쓸 때: 이번 달 회차가 아직 부과 전인데 기한이 지났으면 기한을 늦춘다.
+	 * 적어 둔 숫자는 건드리지 않는다.
+	 */
+	private void keepCurrentPeriodOpen(Settings s, ZonedDateTime now) {
+		YearMonth current = YearMonth.from(now);
+		OffsetDateTime deadlineAt = endOfDay(demoDeadline(current, s.deadlineDay(), now.toLocalDate()));
+		int changed = jdbc.update("""
+				UPDATE reading_period SET deadline_at = ?
+				 WHERE year_month = ? AND penalty_applied_at IS NULL AND deadline_at < ?
+				""", deadlineAt, current.atDay(1), deadlineAt);
+		if (changed > 0) {
+			log.info("가짜 검침 기록: 시연을 위해 이번 달 기한을 {}로 늦춤", deadlineAt.toLocalDate());
+		}
 	}
 
 	// ---- 검침 기록 ----
